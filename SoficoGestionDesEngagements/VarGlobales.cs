@@ -7,5 +7,10 @@ namespace SoficoGestionDesEngagements
     public static class VarGlobales
     {
         public static Folders Bob50Folder { get; set; }
+
+        public static bool Bob50ConnectionOk { get; set; }
+
+        public static Config Bob50Config { get; set; }
+        
     }
 }

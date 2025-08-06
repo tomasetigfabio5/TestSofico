@@ -12,7 +12,8 @@ namespace SoficoGestionDesEngagements.Validators.AppSettings
     {
         public AppOptionsValidator() 
         {
-           
+            RuleFor(o => o.BobDirectory).NotEmpty();
+            RuleFor(o => o.BobCompany).NotEmpty();
         }
     }
 }

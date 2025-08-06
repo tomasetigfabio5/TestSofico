@@ -122,6 +122,7 @@
 
   <ItemGroup>
     <Folder Include="AI\" />
+    <Folder Include="Services\" />
   </ItemGroup>
 
   <ItemGroup>

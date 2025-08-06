@@ -15,7 +15,8 @@ namespace SoficoGestionDesEngagements.AppSettings
       
         public bool External { get; set; }
         public string BobDirectory { get; set; }
-
+        public string BobCompany { get; set; }
+        
         public void ConfigureAppOptions(IConfiguration configuration)
         {
             configuration.GetSection("App").Bind(this);

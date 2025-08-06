@@ -8,6 +8,7 @@
         Height="800" Width="1400"
         ResizeMode="CanResizeWithGrip" 
         Background="white" 
+        Title="Sofico - Gestion des engagements"
         MinHeight="595" MinWidth="595"  Icon="pack://application:,,,/Ressources/Images/Icone Dev4Log Small.png">
     <Window.Resources>
         <ResourceDictionary>
@@ -28,16 +29,15 @@
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
-        <!--HEADER-->
-        <!--<Grid Grid.ColumnSpan="2" Height="45" VerticalAlignment="Top" Background="{StaticResource blue_d4l_main}"/>-->
-        <!--FIN HEADER-->
-
-        <!--<Grid  Grid.Row="1" Width="80" Background="{StaticResource blue_d4l_secondary}" Cursor="">-->
-
-        <!--COLOR CHANGE
-        <Grid  Grid.RowSpan="2"  Background="{StaticResource blue_d4l_secondary}" Cursor="">-->
         <Grid  Grid.RowSpan="2"  Background="{StaticResource blue_d4l_main}" >
             <StackPanel Orientation="Vertical">
+
+                <Button x:Name="button_Connect" VerticalAlignment="Top"  Style="{StaticResource CustomSidebarButtonStyle}" Click="button_Connect_Click">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Style="{StaticResource CustomSharedIconStyle}" Kind="Connection"/>
+                        <TextBlock Style="{StaticResource CustomSharedTextStyle}" Text="Connect" />
+                    </StackPanel>
+                </Button>
 
                 <Button x:Name="button_Home" VerticalAlignment="Top"  Style="{StaticResource CustomSidebarButtonStyle}" Click="button_Home_Click">
                     <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
@@ -86,7 +86,6 @@
 
         </Grid>
 
-        <!--<ContentControl x:Name="contentControl" Grid.Column="1" Grid.Row="1"/>-->
         <ContentControl x:Name="contentControl" Grid.Column="1" Grid.RowSpan="2"/>
 
     </Grid>

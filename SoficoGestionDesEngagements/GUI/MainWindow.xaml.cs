@@ -22,6 +22,11 @@ namespace SoficoGestionDesEngagements.GUI
             _mainController.Init(this);
         }
 
+        private void button_Connect_Click(object sender, RoutedEventArgs e)
+        {
+            _mainController.DisplayWindow("Connect");
+        }
+
         private void button_Home_Click(object sender, RoutedEventArgs e)
         {
             _mainController.DisplayWindow("Home");

@@ -67,27 +67,28 @@ namespace SoficoGestionDesEngagements
                         services.AddSingleton<MainWindow>(provider =>
                             new MainWindow(provider.GetRequiredService<MainController>()));
                         services.AddScoped<MainController>();
+                        services.AddScoped<ConnectController>();
                         services.AddScoped<HomeController>();
-                        services.AddSingleton<Controllers.GetTonnageController>();
-                        services.AddSingleton<Controllers.EngagementController>();
                         services.AddScoped<SettingsController>();
                         services.AddScoped<LogController>();
                         services.AddScoped<LicenseController>();
                         services.AddScoped<CryptController>();
                         services.AddSingleton<LicenseValidator>();
+                        services.AddSingleton<Controllers.GetTonnageController>();
                         services.AddScoped<IBobService, BobService>();
                         services.AddScoped<IBobRepository, BobRepository>();
                         services.AddScoped<IAdsDao, AdsDao>();
 
                         // AJOUT DES VIEWS EN DI
-                        services.AddScoped<SettingsView>();
+                        services.AddScoped<ConnectView>();
                         services.AddScoped<HomeView>();
                         services.AddScoped<LogsView>();
+                        services.AddScoped<ExportLogFilesView>();
+                        services.AddScoped<SettingsView>();
                         services.AddScoped<LicenseView>();
-                        services.AddScoped<GetTonnageView>();
-                        services.AddScoped<EngagementView>();
                         services.AddScoped<CryptUtilityView>();
                         services.AddScoped<BugView>();
+                        services.AddScoped<GetTonnageView>();
                         services.AddScoped<ILicenseService, LicenseService>();
                         services.AddScoped<IAesService, AesService>();
 
