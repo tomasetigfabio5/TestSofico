@@ -1,0 +1,93 @@
+﻿<Window x:Class="SoficoGestionDesEngagements.GUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Height="800" Width="1400"
+        ResizeMode="CanResizeWithGrip" 
+        Background="white" 
+        MinHeight="595" MinWidth="595"  Icon="pack://application:,,,/Ressources/Images/Icone Dev4Log Small.png">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Ressources/Themes/SharedRessources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="45" MaxHeight="80"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition MinWidth="80" MaxWidth="80"/>
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <!--HEADER-->
+        <!--<Grid Grid.ColumnSpan="2" Height="45" VerticalAlignment="Top" Background="{StaticResource blue_d4l_main}"/>-->
+        <!--FIN HEADER-->
+
+        <!--<Grid  Grid.Row="1" Width="80" Background="{StaticResource blue_d4l_secondary}" Cursor="">-->
+
+        <!--COLOR CHANGE
+        <Grid  Grid.RowSpan="2"  Background="{StaticResource blue_d4l_secondary}" Cursor="">-->
+        <Grid  Grid.RowSpan="2"  Background="{StaticResource blue_d4l_main}" >
+            <StackPanel Orientation="Vertical">
+
+                <Button x:Name="button_Home" VerticalAlignment="Top"  Style="{StaticResource CustomSidebarButtonStyle}" Click="button_Home_Click">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Style="{StaticResource CustomSharedIconStyle}" Kind="Home"/>
+                        <TextBlock Style="{StaticResource CustomSharedTextStyle}" Text="Home" />
+                    </StackPanel>
+                </Button>
+                <Button  x:Name="button_Licenses" VerticalAlignment="Top" Style="{StaticResource CustomSidebarButtonStyle}" Click="button_Licenses_Click">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Style="{StaticResource CustomSharedIconStyle}" Kind="CardAccountDetails"/>
+                        <TextBlock Style="{StaticResource CustomSharedTextStyle}" Text="License"/>
+                    </StackPanel>
+                </Button>
+
+                <Button   x:Name="button_Logs" VerticalAlignment="Top" Style="{StaticResource CustomSidebarButtonStyle}" Click="button_Logs_Click">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Style="{StaticResource CustomSharedIconStyle}" Kind="FileDocument"/>
+                        <TextBlock Style="{StaticResource CustomSharedTextStyle}" Text="Logs"/>
+                    </StackPanel>
+                </Button>
+
+                <Button  x:Name="button_Settings" VerticalAlignment="Top" Style="{StaticResource CustomSidebarButtonStyle}" Click="button_Configs_Click">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Style="{StaticResource CustomSharedIconStyle}" Kind="Cogs"/>
+                        <TextBlock Style="{StaticResource CustomSharedTextStyle}" Text="Settings"/>
+                    </StackPanel>
+                </Button>
+
+                <Button  x:Name="button_Bug" VerticalAlignment="Top" Style="{StaticResource CustomSidebarButtonStyle}" Click="button_Bug_Click">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Style="{StaticResource CustomSharedIconStyle}" Kind="Bug"/>
+                        <TextBlock Style="{StaticResource CustomSharedTextStyle}" Text="Bug"/>
+                    </StackPanel>
+                </Button>
+
+            </StackPanel>
+
+
+            <Button  x:Name="button_Close" VerticalAlignment="Bottom" Style="{StaticResource CustomSidebarButtonStyle}"  Click="button_Close_Click">
+                <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                    <materialDesign:PackIcon Style="{StaticResource CustomSharedIconStyle}" Kind="Close"/>
+                    <TextBlock Style="{StaticResource CustomSharedTextStyle}" Text="Close"/>
+                </StackPanel>
+            </Button>
+
+
+        </Grid>
+
+        <!--<ContentControl x:Name="contentControl" Grid.Column="1" Grid.Row="1"/>-->
+        <ContentControl x:Name="contentControl" Grid.Column="1" Grid.RowSpan="2"/>
+
+    </Grid>
+</Window>

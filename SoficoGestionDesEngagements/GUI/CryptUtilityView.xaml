@@ -1,0 +1,71 @@
+﻿<Window x:Class="SoficoGestionDesEngagements.GUI.CryptUtilityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             Height="440" Width="480" MinHeight="440" MinWidth="480" Title="Cryptography Tool" 
+        Icon="pack://application:,,,/Ressources/Images/Icone Dev4Log Small.png"       
+        WindowStartupLocation="Manual">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Ressources/Themes/SharedRessources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Background="{StaticResource blue_d4l_main}">
+
+        <materialDesign:Card Style="{StaticResource MaterialDesignOutlinedCard}" Margin="10">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                <StackPanel Margin="10" >
+                    <TextBox VerticalScrollBarVisibility="Auto" MaxWidth="130" Name="nonEncryptedTextBox" materialDesign:HintAssist.Hint="Non-encrypted text" MinWidth="120" materialDesign:TextFieldAssist.HasClearButton="True"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
+                    <Button VerticalAlignment="Bottom" Click="EncryptButton_Click"
+                        Width="40" Height="80" Padding="1" Margin="5" Style="{StaticResource CustomBlueSimpleButton}">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="2">
+                            <materialDesign:PackIcon Kind="Encryption" Width="Auto" Height="Auto" Foreground="White"
+                                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch"      />
+                            <materialDesign:PackIcon Kind="ArrowDown" Width="Auto" Height="Auto" Foreground="White"
+                                             HorizontalAlignment="Stretch"  VerticalAlignment="Stretch"      />
+                        </StackPanel>
+                    </Button>
+
+                    <Button  VerticalAlignment="Bottom" Click="DecryptButton_Click"
+                        Width="40" Height="80" Padding="1"  Margin="5" Style="{StaticResource CustomBlueSimpleButton}">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="2">
+                            <materialDesign:PackIcon Kind="ArrowUp" Width="Auto" Height="Auto" Foreground="White"
+                                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"       />
+                            <materialDesign:PackIcon Kind="Decrypted" Width="Auto" Height="Auto" Foreground="White"
+                                         HorizontalAlignment="Stretch" VerticalAlignment="Stretch"          />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Margin="10">
+                    <TextBox
+                    Name="encryptedTextBox"
+                    Height="100"
+                        Width="200"
+                    MaxWidth="200"
+                    VerticalAlignment="Top"
+                    materialDesign:HintAssist.Hint="Encrypted text"
+                    AcceptsReturn="True"
+                    Style="{StaticResource MaterialDesignOutlinedTextBox}"                    
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto"
+                    materialDesign:TextFieldAssist.HasClearButton="True"  materialDesign:HintAssist.Background="white"
+                    MouseDoubleClick="EncryptedTextBox_DoubleClick"/>
+                </StackPanel>
+
+            </StackPanel>
+
+        </materialDesign:Card>
+        <materialDesign:Snackbar MinWidth="100" x:Name="MySnackbar" TextElement.Foreground="white"  Background="{StaticResource magenta_d4l_main}"/>
+
+    </Grid>
+</Window>

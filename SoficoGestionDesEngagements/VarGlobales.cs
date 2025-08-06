@@ -1,0 +1,11 @@
+﻿using D4L.Bob;
+using D4L.Bob.Entities.Common;
+using D4L.Bob.Entities.Folder;
+
+namespace SoficoGestionDesEngagements
+{
+    public static class VarGlobales
+    {
+        public static Folders Bob50Folder { get; set; }
+    }
+}

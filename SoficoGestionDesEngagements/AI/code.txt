@@ -1,0 +1,293 @@
+using System;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using EngagementsApp.Controllers;
+using EngagementsApp.Models;
+using EngagementsApp.Services;
+
+namespace SoficoGestionDesEngagements.Views
+{
+    public partial class MainWindow : Window
+    {
+        private readonly EngagementController _controller;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            
+            // Initialisation
+            var connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["BOB50"].ConnectionString;
+            var context = new DatabaseContext(connectionString);
+            var dataService = new AdvantageDataService(context);
+            var validationService = new ValidationService();
+
+            _controller = new EngagementController(dataService, validationService);
+            
+            // Liaison des événements
+            _controller.CurrentEngagementChanged += OnCurrentEngagementChanged;
+            _controller.EditModeChanged += OnEditModeChanged;
+            _controller.ErrorOccurred += OnErrorOccurred;
+
+            // Démarrage
+            Loaded += MainWindow_Loaded;
+        }
+
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            StatusTextBlock.Text = "Chargement des données...";
+            await _controller.InitializeAsync();
+            StatusTextBlock.Text = "Prêt";
+        }
+
+        #region Event Handlers from Controller
+
+        private void OnCurrentEngagementChanged(object sender, Engagement engagement)
+        {
+            if (engagement == null) 
+            {
+                ClearFields();
+                return;
+            }
+
+            AnneeTextBox.Text = engagement.Annee.ToString("D4");
+            NumeroTextBox.Text = engagement.NumeroSequence.ToString("D4");
+            IndiceTextBox.Text = engagement.Indice;
+            TypeComboBox.SelectedIndex = engagement.Type;
+            StatutComboBox.SelectedIndex = engagement.Statut;
+            DatePicker.SelectedDate = engagement.Date;
+            OrigineComboBox.SelectedIndex = engagement.Origine;
+            PrincipalTextBox.Text = engagement.Principal;
+            AdjudicataireIdTextBox.Text = engagement.AdjudicataireId;
+            AdjudicataireNomTextBox.Text = engagement.AdjudicataireNom;
+            ChantierTextBox.Text = engagement.Chantier;
+            SectionTextBox.Text = engagement.Section;
+            NatureTextBox.Text = engagement.Nature;
+            ComposantsTextBox.Text = engagement.Composants;
+            CompteGeneralTextBox.Text = engagement.CompteGeneral;
+            MontantHTVATextBox.Text = engagement.TotalHTva.ToString("N2", CultureInfo.CurrentCulture);
+            MontantTVATextBox.Text = engagement.TotalTva.ToString("N2", CultureInfo.CurrentCulture);
+            MontantTTCTextBox.Text = engagement.TotalTtc.ToString("N2", CultureInfo.CurrentCulture);
+            CautionnementTextBox.Text = engagement.Caution.ToString("N2", CultureInfo.CurrentCulture);
+            DebutExecutionDatePicker.SelectedDate = engagement.DateDebutExecution;
+            DelaiExecutionTextBox.Text = engagement.DelaiExecution.ToString();
+            //TypeDelaiComboBox.SelectedValue = engagement.TypeDelaiExecution;
+            DTMETTextBox.Text = engagement.DtMet;
+            CSCTextBox.Text = engagement.Csc;
+            NotesTextBox.Text = engagement.Notes;
+        }
+
+        private void OnEditModeChanged(object sender, EngagementController.EditMode mode)
+        {
+            bool isReadOnly = (mode == EngagementController.EditMode.View);
+            
+            switch (mode)
+            {
+                case EngagementController.EditMode.View:
+                    ModeTextBlock.Text = "Consultation";
+                    break;
+                case EngagementController.EditMode.Edit:
+                    ModeTextBlock.Text = "Modification";
+                    break;
+                case EngagementController.EditMode.Add:
+                    ModeTextBlock.Text = "Ajout";
+                    ClearFields();
+                    break;
+            }
+
+            SetFieldsReadOnly(isReadOnly);
+            UpdateButtonStates();
+        }
+
+        private void OnErrorOccurred(object sender, string error)
+        {
+            MessageBox.Show(error, "Erreur de validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+            StatusTextBlock.Text = $"Erreur: {error}";
+        }
+
+        #endregion
+
+        #region UI Update
+        
+        private void UpdateButtonStates()
+        {
+            bool isViewing = _controller.CurrentEditMode == EngagementController.EditMode.View;
+            
+            FirstButton.IsEnabled = isViewing && _controller.CanNavigate;
+            PreviousButton.IsEnabled = isViewing && _controller.CanNavigate;
+            NextButton.IsEnabled = isViewing && _controller.CanNavigate;
+            LastButton.IsEnabled = isViewing && _controller.CanNavigate;
+            SearchButton.IsEnabled = isViewing && _controller.CanNavigate;
+            AddButton.IsEnabled = isViewing;
+            EditButton.IsEnabled = isViewing && _controller.CurrentEngagement != null;
+            DeleteButton.IsEnabled = isViewing && _controller.CanDelete;
+
+            SaveButton.IsEnabled = !isViewing;
+            CancelButton.IsEnabled = !isViewing;
+        }
+
+        private void SetFieldsReadOnly(bool isReadOnly)
+        {
+            AdjudicataireNomTextBox.IsReadOnly = true;
+            MontantTTCTextBox.IsReadOnly = true;
+
+            AnneeTextBox.IsReadOnly = isReadOnly;
+            NumeroTextBox.IsReadOnly = isReadOnly;
+            IndiceTextBox.IsReadOnly = isReadOnly;
+            TypeComboBox.IsEnabled = !isReadOnly;
+            StatutComboBox.IsEnabled = !isReadOnly;
+            DatePicker.IsEnabled = !isReadOnly;
+            OrigineComboBox.IsEnabled = !isReadOnly;
+            PrincipalTextBox.IsReadOnly = isReadOnly;
+            AdjudicataireIdTextBox.IsReadOnly = isReadOnly;
+            ChantierTextBox.IsReadOnly = isReadOnly;
+            SectionTextBox.IsReadOnly = isReadOnly;
+            NatureTextBox.IsReadOnly = isReadOnly;
+            ComposantsTextBox.IsReadOnly = isReadOnly;
+            CompteGeneralTextBox.IsReadOnly = isReadOnly;
+            MontantHTVATextBox.IsReadOnly = isReadOnly;
+            MontantTVATextBox.IsReadOnly = isReadOnly;
+            CautionnementTextBox.IsReadOnly = isReadOnly;
+            DebutExecutionDatePicker.IsEnabled = !isReadOnly;
+            DelaiExecutionTextBox.IsReadOnly = isReadOnly;
+            //TypeDelaiComboBox.IsEnabled = !isReadOnly;
+            DTMETTextBox.IsReadOnly = isReadOnly;
+            CSCTextBox.IsReadOnly = isReadOnly;
+            NotesTextBox.IsReadOnly = isReadOnly;
+        }
+
+        private void ClearFields()
+        {
+            AnneeTextBox.Text = DateTime.Now.Year.ToString();
+            NumeroTextBox.Text = "";
+            IndiceTextBox.Text = "";
+            TypeComboBox.SelectedIndex = 0;
+            StatutComboBox.SelectedIndex = 0;
+            DatePicker.SelectedDate = DateTime.Now;
+            OrigineComboBox.SelectedIndex = 0;
+            PrincipalTextBox.Text = "";
+            AdjudicataireIdTextBox.Text = "";
+            AdjudicataireNomTextBox.Text = "";
+            ChantierTextBox.Text = "";
+            SectionTextBox.Text = "";
+            NatureTextBox.Text = "";
+            ComposantsTextBox.Text = "";
+            CompteGeneralTextBox.Text = "";
+            MontantHTVATextBox.Text = "0,00";
+            MontantTVATextBox.Text = "0,00";
+            MontantTTCTextBox.Text = "0,00";
+            CautionnementTextBox.Text = "0,00";
+            DebutExecutionDatePicker.SelectedDate = null;
+            DelaiExecutionTextBox.Text = "0";
+            //TypeDelaiComboBox.SelectedIndex = -1;
+            DTMETTextBox.Text = "";
+            CSCTextBox.Text = "";
+            NotesTextBox.Text = "";
+        }
+
+        #endregion
+
+        #region Button Clicks
+
+        private void First_Click(object sender, RoutedEventArgs e) => _controller.NavigateFirst();
+        private void Previous_Click(object sender, RoutedEventArgs e) => _controller.NavigatePrevious();
+        private void Next_Click(object sender, RoutedEventArgs e) => _controller.NavigateNext();
+        private void Last_Click(object sender, RoutedEventArgs e) => _controller.NavigateLast();
+
+        private void Add_Click(object sender, RoutedEventArgs e) => _controller.StartAdd();
+        private void Edit_Click(object sender, RoutedEventArgs e) => _controller.StartEdit();
+        private void Cancel_Click(object sender, RoutedEventArgs e) => _controller.Cancel();
+
+        private async void Save_Click(object sender, RoutedEventArgs e)
+        {
+            var engagement = _controller.CurrentEngagement;
+            if (engagement == null) return;
+            
+            // Mise à jour de l'objet engagement depuis l'UI
+            engagement.Annee = int.TryParse(AnneeTextBox.Text, out int annee) ? annee : 0;
+            engagement.NumeroSequence = int.TryParse(NumeroTextBox.Text, out int numSeq) ? numSeq : 0;
+            engagement.Indice = IndiceTextBox.Text;
+            engagement.Type = TypeComboBox.SelectedIndex;
+            engagement.Statut = StatutComboBox.SelectedIndex;
+            engagement.Date = DatePicker.SelectedDate ?? DateTime.Now;
+            engagement.Origine = OrigineComboBox.SelectedIndex;
+            engagement.Principal = PrincipalTextBox.Text;
+            engagement.AdjudicataireId = AdjudicataireIdTextBox.Text;
+            engagement.Chantier = ChantierTextBox.Text;
+            engagement.Section = SectionTextBox.Text;
+            engagement.Nature = NatureTextBox.Text;
+            engagement.Composants = ComposantsTextBox.Text;
+            engagement.CompteGeneral = CompteGeneralTextBox.Text;
+            engagement.TotalHTva = decimal.TryParse(MontantHTVATextBox.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out decimal htva) ? htva : 0;
+            engagement.TotalTva = decimal.TryParse(MontantTVATextBox.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out decimal tva) ? tva : 0;
+            engagement.Caution = decimal.TryParse(CautionnementTextBox.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out decimal caution) ? caution : 0;
+            engagement.DateDebutExecution = DebutExecutionDatePicker.SelectedDate;
+            engagement.DelaiExecution = int.TryParse(DelaiExecutionTextBox.Text, out int delai) ? delai : 0;
+            //engagement.TypeDelaiExecution = (TypeDelaiComboBox.SelectedItem as ComboBoxItem)?.Content.ToString();
+            engagement.DtMet = DTMETTextBox.Text;
+            engagement.Csc = CSCTextBox.Text;
+            engagement.Notes = NotesTextBox.Text;
+
+            var success = await _controller.SaveAsync();
+            if (success)
+            {
+                StatusTextBlock.Text = "Enregistrement effectué avec succès.";
+            }
+        }
+
+        private async void Delete_Click(object sender, RoutedEventArgs e)
+        {
+            var result = MessageBox.Show("Confirmez-vous la suppression de cet engagement ?", "Confirmation de suppression", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                var success = await _controller.DeleteAsync();
+                if (success)
+                {
+                    StatusTextBlock.Text = "Suppression effectuée.";
+                }
+            }
+        }
+
+        private async void SearchAdjudicataire_Click(object sender, RoutedEventArgs e)
+        {
+            if (_controller.CurrentEditMode == EngagementController.EditMode.View) return;
+
+            var searchTerm = AdjudicataireIdTextBox.Text;
+            var results = await _controller.SearchFournisseurAsync(searchTerm);
+            
+            // Ici, il faudrait idéalement une fenêtre de sélection.
+            // Pour simplifier, on prend le premier résultat s'il y en a.
+            if (results.Count > 0)
+            {
+                var id = results[0].Split('-')[0].Trim();
+                var fournisseur = await _controller.GetFournisseurAsync(id);
+                if (fournisseur != null)
+                {
+                    _controller.CurrentEngagement.AdjudicataireId = fournisseur.Id;
+                    _controller.CurrentEngagement.AdjudicataireNom = fournisseur.Nom;
+                    AdjudicataireIdTextBox.Text = fournisseur.Id;
+                    AdjudicataireNomTextBox.Text = fournisseur.Nom;
+                }
+            }
+        }
+        
+        private void Search_Click(object sender, RoutedEventArgs e) => MessageBox.Show("Fonctionnalité de recherche à implémenter.");
+        private void Print_Click(object sender, RoutedEventArgs e) => MessageBox.Show("Fonctionnalité d'impression à implémenter.");
+        private void History_Click(object sender, RoutedEventArgs e) => MessageBox.Show("Fonctionnalité d'historique à implémenter.");
+
+        #endregion
+
+        private void Montant_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            // Met à jour le total TTC à chaque changement dans HTVA ou TVA
+            if (decimal.TryParse(MontantHTVATextBox.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out decimal htva) &&
+                decimal.TryParse(MontantTVATextBox.Text, NumberStyles.Any, CultureInfo.CurrentCulture, out decimal tva))
+            {
+                MontantTTCTextBox.Text = (htva + tva).ToString("N2", CultureInfo.CurrentCulture);
+            }
+        }
+    }
+}```
+
+Une fois que vous avez créé tous ces fichiers dans la bonne structure, vous devriez être en mesure d'ouvrir le fichier `.csproj` avec Visual Studio et de compiler et exécuter l'application.

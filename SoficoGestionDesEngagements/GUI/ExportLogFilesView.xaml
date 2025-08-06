@@ -1,0 +1,102 @@
+﻿<Window x:Class="SoficoGestionDesEngagements.GUI.ExportLogFilesView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mdesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Export log files" Icon="pack://application:,,,/Ressources/Images/Icone Dev4Log Small.png"
+         MinHeight="447" MinWidth="550" Height="447" Width="550" WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Ressources/Themes/SharedRessources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource blue_d4l_main}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+
+        <StackPanel Orientation="Vertical">
+
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="15,5,0,5">
+                <TextBlock Text="Filter :" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="15" Foreground="White"/>
+                <ComboBox x:Name="logTypeComboBox" Padding="5" SelectionChanged="FilterLogFiles"
+                      VerticalAlignment="Center" HorizontalAlignment="Center" Width="Auto"
+                      Style="{StaticResource CustomComboBoxStyle2}" BorderBrush="White">
+                    <ComboBoxItem Content="All" />
+                    <ComboBoxItem Content="Information"/>
+                    <ComboBoxItem Content="Warning"/>
+                    <ComboBoxItem Content="Errors"/>
+                    <ComboBoxItem Content="Other"/>
+                </ComboBox>
+            </StackPanel>
+
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Select :" VerticalAlignment="Center"  Margin="15,5,0,5" FontSize="15" Foreground="White"/>
+                <CheckBox Style="{StaticResource CustomCheckBoxStyle2}" Content="All"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cbAll"/>
+                <CheckBox Style="{StaticResource CustomCheckBoxStyle2}" Content="Today"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cbToday"/>
+                <CheckBox Style="{StaticResource CustomCheckBoxStyle2}" Content="Current month"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cbCurrentMonth"/>
+                <CheckBox Style="{StaticResource CustomCheckBoxStyle2}" Content="Last 7 days"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cbLast7Days"/>
+                <CheckBox Style="{StaticResource CustomCheckBoxStyle2}" Content="Last 14 days"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cbLast14Days" Cursor="Hand"/>
+            </StackPanel>
+        </StackPanel>
+
+        <mdesign:Card Grid.Row="1" Margin="3" Style="{StaticResource MaterialDesignOutlinedCard}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <DataGrid Grid.Row="1" x:Name="filesList" CanUserAddRows="False" AutoGenerateColumns="False"
+                          CanUserReorderColumns="False" Background="White">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="Select" Binding="{Binding IsSelected, Mode=TwoWay}" />
+                        <DataGridTextColumn Header="File Name" Binding="{Binding Name}" IsReadOnly="True" Width="Auto"/>
+                        <DataGridTextColumn Header="Last Modified" IsReadOnly="True" Width="Auto"
+                                            Binding="{Binding LastModified, StringFormat='d MMM yyyy, HH:mm'}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Grid Grid.Row="2" Margin="5">
+                    <!--<StackPanel Orientation="Horizontal">
+                        <CheckBox Style="{StaticResource CustomCheckBoxStyle}" Content="All"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cbll"/>
+                        <CheckBox Style="{StaticResource CustomCheckBoxStyle}" Content="Today"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cboday"/>
+                        <CheckBox Style="{StaticResource CustomCheckBoxStyle}" Content="Current month"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cburrentMonth"/>
+                        <CheckBox Style="{StaticResource CustomCheckBoxStyle}" Content="Last 7 days"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cLast7Days"/>
+                        <CheckBox Style="{StaticResource CustomCheckBoxStyle}" Content="Last 14 days"
+                Checked="OnFilterCheckBoxChanged" Unchecked="OnFilterCheckBoxChanged"
+                x:Name="cbast14Days"/>
+                    </StackPanel>-->
+                    <Button Content="Export" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Click="ExportButton_Click" Style="{StaticResource CustomBlueSimpleButton}" />
+                </Grid>
+            </Grid>
+        </mdesign:Card>
+    </Grid>
+</Window>

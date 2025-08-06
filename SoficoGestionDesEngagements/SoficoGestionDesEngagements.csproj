@@ -1,0 +1,133 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	  <Authors>Dev4Log</Authors>
+	  <Version>1.0.0.0</Version>
+	  <Copyright>Dev4Log</Copyright>
+	  <PackageIcon>Icone Dev4Log.png</PackageIcon>
+	  <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
+	  <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+	  <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+	  <StartupObject>SoficoGestionDesEngagements.Program</StartupObject>
+	  <UseWPF>true</UseWPF>
+	  <ApplicationIcon>Ressources\Images\Icone Dev4Log.ico</ApplicationIcon>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Compressed W02Th\Tablet Gothic Compressed W02Th.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Narrow W02 Light\Tablet Gothic Narrow W02 Light.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Narrow W02 Rg\Tablet Gothic Narrow W02 Rg.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Narrow W02 SmBd\Tablet Gothic Narrow W02 SmBd.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Narrow W04 Thin\Tablet Gothic Narrow W04 Thin.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W02 Bold\Tablet Gothic W02 Bold.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W02 Regular\Tablet Gothic W02 Regular.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W02 SemiBold\Tablet Gothic W02 SemiBold.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W04 ExtraBold\Tablet Gothic W04 ExtraBold.ttf" />
+    <None Remove="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W04 Heavy\Tablet Gothic W04 Heavy.ttf" />
+    <None Remove="Ressources\Images\Dev4LogBlanc1.png" />
+    <None Remove="Ressources\Images\Dev4LogCouleurs1.png" />
+    <None Remove="Ressources\Images\Dev4LogGris1.png" />
+    <None Remove="Ressources\Images\Dev4LogNoir1.png" />
+    <None Remove="Ressources\Images\IconDev4LogBlanc1.png" />
+    <None Remove="Ressources\Images\Icone Dev4Log Small.png" />
+    <None Remove="Ressources\Images\Icone Dev4Log.ico" />
+    <None Remove="Ressources\Images\Icone Dev4Log.png" />
+    <None Remove="Ressources\Images\icons8-macos-close-60.png" />
+    <None Remove="Ressources\Images\logo_Ibgraf.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Ressources\Images\Icone Dev4Log.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="D4L.ADS.Dao" Version="8.1.1" />
+    <PackageReference Include="D4L.Bob" Version="8.22.0" />
+    <PackageReference Include="D4L.Encryption.Aes" Version="8.0.0" />
+    <PackageReference Include="D4L.Extensions" Version="8.5.0" />
+    <PackageReference Include="D4L.License" Version="8.2.1" />
+    <PackageReference Include="D4L.Utils" Version="8.12.0" />
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
+    <PackageReference Include="MaterialDesignColors" Version="5.2.1" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.2.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Compressed W02Th\Tablet Gothic Compressed W02Th.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Narrow W02 Light\Tablet Gothic Narrow W02 Light.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Narrow W02 Rg\Tablet Gothic Narrow W02 Rg.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Narrow W02 SmBd\Tablet Gothic Narrow W02 SmBd.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic Narrow W04 Thin\Tablet Gothic Narrow W04 Thin.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W02 Bold\Tablet Gothic W02 Bold.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W02 Regular\Tablet Gothic W02 Regular.ttf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W02 SemiBold\Tablet Gothic W02 SemiBold.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W04 ExtraBold\Tablet Gothic W04 ExtraBold.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Font\Tablet-Gothic-Font\Tablet Gothic W04 Heavy\Tablet Gothic W04 Heavy.ttf">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Images\Dev4LogBlanc1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Images\Dev4LogCouleurs1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Images\Dev4LogGris1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Images\Dev4LogNoir1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Images\Icone Dev4Log Small.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Images\Icone Dev4Log.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Ressources\Images\Icone Dev4Log.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="AI\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Advantage.Data.Provider">
+      <HintPath>M:\Developpements\Resources\Bob50\Advantage Data Provider\11.10.2.30\Advantage.Data.Provider.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

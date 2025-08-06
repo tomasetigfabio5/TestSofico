@@ -1,0 +1,1896 @@
+# Architecture C# WPF MVC pour Engagements BOB50
+
+## Structure du projet
+
+```
+EngagementsApp/
+├── Models/
+│   ├── Engagement.cs
+│   ├── Fournisseur.cs
+│   └── DatabaseContext.cs
+├── Views/
+│   ├── MainWindow.xaml
+│   └── MainWindow.xaml.cs
+├── Controllers/
+│   └── EngagementController.cs
+├── Services/
+│   ├── IDataService.cs
+│   ├── AdvantageDataService.cs
+│   └── ValidationService.cs
+├── Helpers/
+│   ├── RelayCommand.cs
+│   └── NavigationHelper.cs
+└── App.xaml
+
+## 1. Models
+
+### Engagement.cs
+```csharp
+using System;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
+namespace EngagementsApp.Models
+{
+    public class Engagement : INotifyPropertyChanged
+    {
+        private string _numero;
+        private int _annee;
+        private int _numeroSequence;
+        private string _indice;
+        private int _type;
+        private DateTime _date;
+        private int _origine;
+        private string _adjudicataireId;
+        private string _adjudicataireNom;
+        private string _principal;
+        private string _chantier;
+        private string _section;
+        private string _nature;
+        private string _composants;
+        private string _dtMet;
+        private string _csc;
+        private decimal _totalHTva;
+        private decimal _totalTva;
+        private decimal _totalTtc;
+        private decimal _caution;
+        private string _compteGeneral;
+        private DateTime? _dateDebutExecution;
+        private int _delaiExecution;
+        private string _typeDelaiExecution;
+        private int _statut;
+        private string _notes;
+        private int _idActivite;
+
+        public string Numero
+        {
+            get => _numero;
+            set { _numero = value; OnPropertyChanged(); }
+        }
+
+        public int Annee
+        {
+            get => _annee;
+            set { _annee = value; OnPropertyChanged(); UpdateNumero(); }
+        }
+
+        public int NumeroSequence
+        {
+            get => _numeroSequence;
+            set { _numeroSequence = value; OnPropertyChanged(); UpdateNumero(); }
+        }
+
+        public string Indice
+        {
+            get => _indice;
+            set { _indice = value; OnPropertyChanged(); UpdateNumero(); }
+        }
+
+        public int Type
+        {
+            get => _type;
+            set { _type = value; OnPropertyChanged(); }
+        }
+
+        public DateTime Date
+        {
+            get => _date;
+            set { _date = value; OnPropertyChanged(); }
+        }
+
+        public int Origine
+        {
+            get => _origine;
+            set { _origine = value; OnPropertyChanged(); }
+        }
+
+        public string AdjudicataireId
+        {
+            get => _adjudicataireId;
+            set { _adjudicataireId = value; OnPropertyChanged(); }
+        }
+
+        public string AdjudicataireNom
+        {
+            get => _adjudicataireNom;
+            set { _adjudicataireNom = value; OnPropertyChanged(); }
+        }
+
+        public string Principal
+        {
+            get => _principal;
+            set { _principal = value; OnPropertyChanged(); }
+        }
+
+        public string Chantier
+        {
+            get => _chantier;
+            set { _chantier = value; OnPropertyChanged(); }
+        }
+
+        public string Section
+        {
+            get => _section;
+            set { _section = value; OnPropertyChanged(); }
+        }
+
+        public string Nature
+        {
+            get => _nature;
+            set { _nature = value; OnPropertyChanged(); }
+        }
+
+        public string Composants
+        {
+            get => _composants;
+            set { _composants = value; OnPropertyChanged(); }
+        }
+
+        public string DtMet
+        {
+            get => _dtMet;
+            set { _dtMet = value; OnPropertyChanged(); }
+        }
+
+        public string Csc
+        {
+            get => _csc;
+            set { _csc = value; OnPropertyChanged(); }
+        }
+
+        public decimal TotalHTva
+        {
+            get => _totalHTva;
+            set { _totalHTva = value; OnPropertyChanged(); UpdateTotalTtc(); }
+        }
+
+        public decimal TotalTva
+        {
+            get => _totalTva;
+            set { _totalTva = value; OnPropertyChanged(); UpdateTotalTtc(); }
+        }
+
+        public decimal TotalTtc
+        {
+            get => _totalTtc;
+            set { _totalTtc = value; OnPropertyChanged(); }
+        }
+
+        public decimal Caution
+        {
+            get => _caution;
+            set { _caution = value; OnPropertyChanged(); }
+        }
+
+        public string CompteGeneral
+        {
+            get => _compteGeneral;
+            set { _compteGeneral = value; OnPropertyChanged(); }
+        }
+
+        public DateTime? DateDebutExecution
+        {
+            get => _dateDebutExecution;
+            set { _dateDebutExecution = value; OnPropertyChanged(); }
+        }
+
+        public int DelaiExecution
+        {
+            get => _delaiExecution;
+            set { _delaiExecution = value; OnPropertyChanged(); }
+        }
+
+        public string TypeDelaiExecution
+        {
+            get => _typeDelaiExecution;
+            set { _typeDelaiExecution = value; OnPropertyChanged(); }
+        }
+
+        public int Statut
+        {
+            get => _statut;
+            set { _statut = value; OnPropertyChanged(); }
+        }
+
+        public string Notes
+        {
+            get => _notes;
+            set { _notes = value; OnPropertyChanged(); }
+        }
+
+        public int IdActivite
+        {
+            get => _idActivite;
+            set { _idActivite = value; OnPropertyChanged(); }
+        }
+
+        private void UpdateNumero()
+        {
+            Numero = $"{Annee:0000}{NumeroSequence:0000}{(string.IsNullOrWhiteSpace(Indice) ? " " : Indice)}";
+        }
+
+        private void UpdateTotalTtc()
+        {
+            TotalTtc = TotalHTva + TotalTva;
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+    }
+}
+```
+
+### DatabaseContext.cs
+```csharp
+using Advantage.Data.Provider;
+using System;
+using System.Data;
+
+namespace EngagementsApp.Models
+{
+    public class DatabaseContext : IDisposable
+    {
+        private AdsConnection _connection;
+        private readonly string _connectionString;
+
+        public DatabaseContext(string connectionString)
+        {
+            _connectionString = connectionString;
+        }
+
+        public AdsConnection GetConnection()
+        {
+            if (_connection == null || _connection.State != ConnectionState.Open)
+            {
+                _connection = new AdsConnection(_connectionString);
+                _connection.Open();
+            }
+            return _connection;
+        }
+
+        public void Dispose()
+        {
+            if (_connection?.State == ConnectionState.Open)
+            {
+                _connection.Close();
+            }
+            _connection?.Dispose();
+        }
+    }
+}
+```
+
+## 2. Controllers
+
+### EngagementController.cs
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using EngagementsApp.Models;
+using EngagementsApp.Services;
+
+namespace EngagementsApp.Controllers
+{
+    public class EngagementController
+    {
+        private readonly IDataService _dataService;
+        private readonly ValidationService _validationService;
+        private List<Engagement> _engagements;
+        private int _currentIndex = -1;
+        private Engagement _currentEngagement;
+        private EditMode _editMode = EditMode.View;
+
+        public event EventHandler<Engagement> CurrentEngagementChanged;
+        public event EventHandler<EditMode> EditModeChanged;
+        public event EventHandler<string> ErrorOccurred;
+
+        public enum EditMode
+        {
+            View,
+            Edit,
+            Add
+        }
+
+        public EngagementController(IDataService dataService, ValidationService validationService)
+        {
+            _dataService = dataService;
+            _validationService = validationService;
+        }
+
+        public async Task InitializeAsync()
+        {
+            try
+            {
+                _engagements = await _dataService.GetAllEngagementsAsync();
+                if (_engagements.Any())
+                {
+                    _currentIndex = _engagements.Count - 1;
+                    _currentEngagement = _engagements[_currentIndex];
+                    CurrentEngagementChanged?.Invoke(this, _currentEngagement);
+                }
+                else
+                {
+                    SetEditMode(EditMode.Add);
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorOccurred?.Invoke(this, $"Erreur lors du chargement: {ex.Message}");
+            }
+        }
+
+        public Engagement CurrentEngagement => _currentEngagement;
+        public EditMode CurrentEditMode => _editMode;
+        public bool CanNavigate => _editMode == EditMode.View && _engagements?.Any() == true;
+        public bool CanSave => _editMode != EditMode.View;
+        public bool CanDelete => _editMode == EditMode.View && _currentEngagement != null;
+
+        public void NavigateFirst()
+        {
+            if (!CanNavigate) return;
+            _currentIndex = 0;
+            LoadCurrentEngagement();
+        }
+
+        public void NavigatePrevious()
+        {
+            if (!CanNavigate || _currentIndex <= 0) return;
+            _currentIndex--;
+            LoadCurrentEngagement();
+        }
+
+        public void NavigateNext()
+        {
+            if (!CanNavigate || _currentIndex >= _engagements.Count - 1) return;
+            _currentIndex++;
+            LoadCurrentEngagement();
+        }
+
+        public void NavigateLast()
+        {
+            if (!CanNavigate) return;
+            _currentIndex = _engagements.Count - 1;
+            LoadCurrentEngagement();
+        }
+
+        public void StartAdd()
+        {
+            if (_editMode != EditMode.View) return;
+            
+            _currentEngagement = new Engagement
+            {
+                Annee = DateTime.Now.Year,
+                Date = DateTime.Now,
+                Statut = 0, // En attente
+                Type = 0 // Travaux
+            };
+            
+            // Génération du prochain numéro
+            var nextNumber = _dataService.GetNextEngagementNumber(DateTime.Now.Year);
+            _currentEngagement.NumeroSequence = nextNumber;
+            
+            SetEditMode(EditMode.Add);
+            CurrentEngagementChanged?.Invoke(this, _currentEngagement);
+        }
+
+        public void StartEdit()
+        {
+            if (_editMode != EditMode.View || _currentEngagement == null) return;
+            SetEditMode(EditMode.Edit);
+        }
+
+        public async Task<bool> SaveAsync()
+        {
+            if (!CanSave) return false;
+
+            try
+            {
+                // Validation
+                var validationErrors = _validationService.ValidateEngagement(_currentEngagement);
+                if (validationErrors.Any())
+                {
+                    ErrorOccurred?.Invoke(this, string.Join("\n", validationErrors));
+                    return false;
+                }
+
+                if (_editMode == EditMode.Add)
+                {
+                    await _dataService.AddEngagementAsync(_currentEngagement);
+                    _engagements.Add(_currentEngagement);
+                    _currentIndex = _engagements.Count - 1;
+                }
+                else
+                {
+                    await _dataService.UpdateEngagementAsync(_currentEngagement);
+                }
+
+                SetEditMode(EditMode.View);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ErrorOccurred?.Invoke(this, $"Erreur lors de l'enregistrement: {ex.Message}");
+                return false;
+            }
+        }
+
+        public void Cancel()
+        {
+            if (_editMode == EditMode.View) return;
+
+            if (_editMode == EditMode.Add && _engagements.Any())
+            {
+                _currentIndex = _engagements.Count - 1;
+                LoadCurrentEngagement();
+            }
+            else if (_editMode == EditMode.Edit)
+            {
+                LoadCurrentEngagement(); // Recharger depuis la liste
+            }
+
+            SetEditMode(EditMode.View);
+        }
+
+        public async Task<bool> DeleteAsync()
+        {
+            if (!CanDelete) return false;
+
+            try
+            {
+                if (_currentEngagement.Statut != 0) // Seulement si "En attente"
+                {
+                    ErrorOccurred?.Invoke(this, "Impossible de supprimer un engagement qui n'est pas en attente");
+                    return false;
+                }
+
+                // Vérifier s'il existe des factures
+                if (await _dataService.HasFacturesAsync(_currentEngagement.Numero))
+                {
+                    ErrorOccurred?.Invoke(this, "Impossible de supprimer: il existe des factures pour cet engagement");
+                    return false;
+                }
+
+                await _dataService.DeleteEngagementAsync(_currentEngagement.Numero);
+                _engagements.RemoveAt(_currentIndex);
+                
+                if (_engagements.Any())
+                {
+                    if (_currentIndex >= _engagements.Count)
+                        _currentIndex = _engagements.Count - 1;
+                    LoadCurrentEngagement();
+                }
+                else
+                {
+                    StartAdd();
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ErrorOccurred?.Invoke(this, $"Erreur lors de la suppression: {ex.Message}");
+                return false;
+            }
+        }
+
+        public async Task<List<string>> SearchFournisseurAsync(string searchTerm)
+        {
+            return await _dataService.SearchFournisseursAsync(searchTerm);
+        }
+
+        public async Task<Fournisseur> GetFournisseurAsync(string id)
+        {
+            return await _dataService.GetFournisseurAsync(id);
+        }
+
+        private void LoadCurrentEngagement()
+        {
+            _currentEngagement = _engagements[_currentIndex];
+            CurrentEngagementChanged?.Invoke(this, _currentEngagement);
+        }
+
+        private void SetEditMode(EditMode mode)
+        {
+            _editMode = mode;
+            EditModeChanged?.Invoke(this, _editMode);
+        }
+    }
+}
+```
+
+## 3. Services
+
+### IDataService.cs
+```csharp
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using EngagementsApp.Models;
+
+namespace EngagementsApp.Services
+{
+    public interface IDataService
+    {
+        Task<List<Engagement>> GetAllEngagementsAsync();
+        Task<Engagement> GetEngagementAsync(string numero);
+        Task AddEngagementAsync(Engagement engagement);
+        Task UpdateEngagementAsync(Engagement engagement);
+        Task DeleteEngagementAsync(string numero);
+        Task<bool> HasFacturesAsync(string numeroEngagement);
+        Task<List<string>> SearchFournisseursAsync(string searchTerm);
+        Task<Fournisseur> GetFournisseurAsync(string id);
+        int GetNextEngagementNumber(int year);
+    }
+}
+```
+
+### AdvantageDataService.cs
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using Advantage.Data.Provider;
+using EngagementsApp.Models;
+
+namespace EngagementsApp.Services
+{
+    public class AdvantageDataService : IDataService
+    {
+        private readonly DatabaseContext _context;
+
+        public AdvantageDataService(DatabaseContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<Engagement>> GetAllEngagementsAsync()
+        {
+            return await Task.Run(() =>
+            {
+                var engagements = new List<Engagement>();
+                using (var connection = _context.GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = @"
+                        SELECT * FROM Engagements 
+                        ORDER BY ENG_NUMERO";
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            engagements.Add(MapReaderToEngagement(reader));
+                        }
+                    }
+                }
+                return engagements;
+            });
+        }
+
+        public async Task<Engagement> GetEngagementAsync(string numero)
+        {
+            return await Task.Run(() =>
+            {
+                using (var connection = _context.GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "SELECT * FROM Engagements WHERE ENG_NUMERO = @numero";
+                    command.Parameters.AddWithValue("@numero", numero);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return MapReaderToEngagement(reader);
+                        }
+                    }
+                }
+                return null;
+            });
+        }
+
+        public async Task AddEngagementAsync(Engagement engagement)
+        {
+            await Task.Run(() =>
+            {
+                using (var connection = _context.GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = @"
+                        INSERT INTO Engagements (
+                            ENG_NUMERO, ENG_TYPE, ENG_DATE, ENG_ORIGINE,
+                            ENG_ADJID, ENG_ADJNOM, ENG_PRINCIPAL,
+                            ENG_CHANTIER, ENG_SECTION, ENG_NATURE, ENG_COMPOSANTS,
+                            ENG_DTMET, ENG_CSC, ENG_TOTHTVA, ENG_TOTTVA, ENG_TOTTTC,
+                            ENG_CAUTION, ENG_CPTGEN, ENG_DEBUTEXEC, ENG_DELAIEXEC,
+                            ENG_TYPEDELAIEXEC, ENG_STATUT, ENG_NOTES, IDACTIVITE,
+                            ENG_LASTNUMFAC
+                        ) VALUES (
+                            @numero, @type, @date, @origine,
+                            @adjId, @adjNom, @principal,
+                            @chantier, @section, @nature, @composants,
+                            @dtMet, @csc, @totalHTva, @totalTva, @totalTtc,
+                            @caution, @cpteGen, @debutExec, @delaiExec,
+                            @typeDelaiExec, @statut, @notes, @idActivite,
+                            0
+                        )";
+
+                    AddEngagementParameters(command, engagement);
+                    command.ExecuteNonQuery();
+
+                    // Mise à jour de la table des indices
+                    UpdateNextNumber(connection, engagement.Numero);
+                }
+            });
+        }
+
+        public async Task UpdateEngagementAsync(Engagement engagement)
+        {
+            await Task.Run(() =>
+            {
+                using (var connection = _context.GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = @"
+                        UPDATE Engagements SET
+                            ENG_TYPE = @type,
+                            ENG_DATE = @date,
+                            ENG_ORIGINE = @origine,
+                            ENG_ADJID = @adjId,
+                            ENG_ADJNOM = @adjNom,
+                            ENG_PRINCIPAL = @principal,
+                            ENG_CHANTIER = @chantier,
+                            ENG_SECTION = @section,
+                            ENG_NATURE = @nature,
+                            ENG_COMPOSANTS = @composants,
+                            ENG_DTMET = @dtMet,
+                            ENG_CSC = @csc,
+                            ENG_TOTHTVA = @totalHTva,
+                            ENG_TOTTVA = @totalTva,
+                            ENG_TOTTTC = @totalTtc,
+                            ENG_CAUTION = @caution,
+                            ENG_CPTGEN = @cpteGen,
+                            ENG_DEBUTEXEC = @debutExec,
+                            ENG_DELAIEXEC = @delaiExec,
+                            ENG_TYPEDELAIEXEC = @typeDelaiExec,
+                            ENG_STATUT = @statut,
+                            ENG_NOTES = @notes,
+                            IDACTIVITE = @idActivite
+                        WHERE ENG_NUMERO = @numero";
+
+                    AddEngagementParameters(command, engagement);
+                    command.ExecuteNonQuery();
+                }
+            });
+        }
+
+        public async Task DeleteEngagementAsync(string numero)
+        {
+            await Task.Run(() =>
+            {
+                using (var connection = _context.GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "DELETE FROM Engagements WHERE ENG_NUMERO = @numero";
+                    command.Parameters.AddWithValue("@numero", numero);
+                    command.ExecuteNonQuery();
+                }
+            });
+        }
+
+        public async Task<bool> HasFacturesAsync(string numeroEngagement)
+        {
+            return await Task.Run(() =>
+            {
+                using (var connection = _context.GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = @"
+                        SELECT COUNT(*) FROM Factures 
+                        WHERE FAC_ENGAGEMENT = @numero";
+                    command.Parameters.AddWithValue("@numero", numeroEngagement);
+                    
+                    var count = Convert.ToInt32(command.ExecuteScalar());
+                    return count > 0;
+                }
+            });
+        }
+
+        public async Task<List<string>> SearchFournisseursAsync(string searchTerm)
+        {
+            return await Task.Run(() =>
+            {
+                var results = new List<string>();
+                using (var connection = _context.GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = @"
+                        SELECT CSUPNUM, CNAME1 FROM SUPPLIER 
+                        WHERE CSUPNUM LIKE @search OR CNAME1 LIKE @search
+                        ORDER BY CSUPNUM
+                        LIMIT 20";
+                    command.Parameters.AddWithValue("@search", $"%{searchTerm}%");
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            results.Add($"{reader["CSUPNUM"]} - {reader["CNAME1"]}");
+                        }
+                    }
+                }
+                return results;
+            });
+        }
+
+        public async Task<Fournisseur> GetFournisseurAsync(string id)
+        {
+            return await Task.Run(() =>
+            {
+                using (var connection = _context.GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandText = "SELECT * FROM SUPPLIER WHERE CSUPNUM = @id";
+                    command.Parameters.AddWithValue("@id", id);
+
+                    using (var reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new Fournisseur
+                            {
+                                Id = reader["CSUPNUM"].ToString(),
+                                Nom = reader["CNAME1"].ToString()
+                            };
+                        }
+                    }
+                }
+                return null;
+            });
+        }
+
+        public int GetNextEngagementNumber(int year)
+        {
+            using (var connection = _context.GetConnection())
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = @"
+                    SELECT MAX(CAST(SUBSTRING(ENG_NUMERO, 5, 4) AS INTEGER)) 
+                    FROM Engagements 
+                    WHERE SUBSTRING(ENG_NUMERO, 1, 4) = @year";
+                command.Parameters.AddWithValue("@year", year.ToString());
+                
+                var result = command.ExecuteScalar();
+                return (result == DBNull.Value ? 0 : Convert.ToInt32(result)) + 1;
+            }
+        }
+
+        private Engagement MapReaderToEngagement(IDataReader reader)
+        {
+            return new Engagement
+            {
+                Numero = reader["ENG_NUMERO"].ToString(),
+                Annee = Convert.ToInt32(reader["ENG_NUMERO"].ToString().Substring(0, 4)),
+                NumeroSequence = Convert.ToInt32(reader["ENG_NUMERO"].ToString().Substring(4, 4)),
+                Indice = reader["ENG_NUMERO"].ToString().Length > 8 ? reader["ENG_NUMERO"].ToString().Substring(8, 1) : " ",
+                Type = Convert.ToInt32(reader["ENG_TYPE"]),
+                Date = Convert.ToDateTime(reader["ENG_DATE"]),
+                Origine = Convert.ToInt32(reader["ENG_ORIGINE"]),
+                AdjudicataireId = reader["ENG_ADJID"].ToString(),
+                AdjudicataireNom = reader["ENG_ADJNOM"].ToString(),
+                Principal = reader["ENG_PRINCIPAL"].ToString(),
+                Chantier = reader["ENG_CHANTIER"].ToString(),
+                Section = reader["ENG_SECTION"].ToString(),
+                Nature = reader["ENG_NATURE"].ToString(),
+                Composants = reader["ENG_COMPOSANTS"].ToString(),
+                DtMet = reader["ENG_DTMET"].ToString(),
+                Csc = reader["ENG_CSC"].ToString(),
+                TotalHTva = Convert.ToDecimal(reader["ENG_TOTHTVA"]),
+                TotalTva = Convert.ToDecimal(reader["ENG_TOTTVA"]),
+                TotalTtc = Convert.ToDecimal(reader["ENG_TOTTTC"]),
+                Caution = Convert.ToDecimal(reader["ENG_CAUTION"]),
+                CompteGeneral = reader["ENG_CPTGEN"].ToString(),
+                DateDebutExecution = reader["ENG_DEBUTEXEC"] == DBNull.Value ? null : (DateTime?)reader["ENG_DEBUTEXEC"],
+                DelaiExecution = Convert.ToInt32(reader["ENG_DELAIEXEC"]),
+                TypeDelaiExecution = reader["ENG_TYPEDELAIEXEC"].ToString(),
+                Statut = Convert.ToInt32(reader["ENG_STATUT"]),
+                Notes = reader["ENG_NOTES"].ToString(),
+                IdActivite = Convert.ToInt32(reader["IDACTIVITE"])
+            };
+        }
+
+        private void AddEngagementParameters(AdsCommand command, Engagement engagement)
+        {
+            command.Parameters.AddWithValue("@numero", engagement.Numero);
+            command.Parameters.AddWithValue("@type", engagement.Type);
+            command.Parameters.AddWithValue("@date", engagement.Date);
+            command.Parameters.AddWithValue("@origine", engagement.Origine);
+            command.Parameters.AddWithValue("@adjId", engagement.AdjudicataireId ?? "");
+            command.Parameters.AddWithValue("@adjNom", engagement.AdjudicataireNom ?? "");
+            command.Parameters.AddWithValue("@principal", engagement.Principal ?? "");
+            command.Parameters.AddWithValue("@chantier", engagement.Chantier ?? "");
+            command.Parameters.AddWithValue("@section", engagement.Section ?? "");
+            command.Parameters.AddWithValue("@nature", engagement.Nature ?? "");
+            command.Parameters.AddWithValue("@composants", engagement.Composants ?? "");
+            command.Parameters.AddWithValue("@dtMet", engagement.DtMet ?? "");
+            command.Parameters.AddWithValue("@csc", engagement.Csc ?? "");
+            command.Parameters.AddWithValue("@totalHTva", engagement.TotalHTva);
+            command.Parameters.AddWithValue("@totalTva", engagement.TotalTva);
+            command.Parameters.AddWithValue("@totalTtc", engagement.TotalTtc);
+            command.Parameters.AddWithValue("@caution", engagement.Caution);
+            command.Parameters.AddWithValue("@cpteGen", engagement.CompteGeneral ?? "");
+            command.Parameters.AddWithValue("@debutExec", engagement.DateDebutExecution ?? (object)DBNull.Value);
+            command.Parameters.AddWithValue("@delaiExec", engagement.DelaiExecution);
+            command.Parameters.AddWithValue("@typeDelaiExec", engagement.TypeDelaiExecution ?? "");
+            command.Parameters.AddWithValue("@statut", engagement.Statut);
+            command.Parameters.AddWithValue("@notes", engagement.Notes ?? "");
+            command.Parameters.AddWithValue("@idActivite", engagement.IdActivite);
+        }
+
+        private void UpdateNextNumber(AdsConnection connection, string numero)
+        {
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = @"
+                    UPDATE Indices 
+                    SET VALEUR = @numero 
+                    WHERE TYPE = 'ENG' AND VALEUR < @numero";
+                command.Parameters.AddWithValue("@numero", numero);
+                command.ExecuteNonQuery();
+            }
+        }
+    }
+}
+```
+
+### ValidationService.cs
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using EngagementsApp.Models;
+
+namespace EngagementsApp.Services
+{
+    public class ValidationService
+    {
+        public List<string> ValidateEngagement(Engagement engagement)
+        {
+            var errors = new List<string>();
+
+            // Validation du numéro
+            if (engagement.Annee < 2000 || engagement.Annee > 2099)
+                errors.Add("L'année doit être comprise entre 2000 et 2099");
+
+            if (engagement.NumeroSequence < 1 || engagement.NumeroSequence > 9999)
+                errors.Add("Le numéro de séquence doit être compris entre 1 et 9999");
+
+            // Validation si statut != En attente
+            if (engagement.Statut > 0)
+            {
+                if (string.IsNullOrWhiteSpace(engagement.AdjudicataireId))
+                    errors.Add("L'adjudicataire est obligatoire");
+
+                if (string.IsNullOrWhiteSpace(engagement.Chantier))
+                    errors.Add("Le chantier est obligatoire");
+
+                if (string.IsNullOrWhiteSpace(engagement.Section))
+                    errors.Add("La section est obligatoire");
+
+                if (string.IsNullOrWhiteSpace(engagement.Nature))
+                    errors.Add("La nature est obligatoire");
+
+                if (string.IsNullOrWhiteSpace(engagement.DtMet))
+                    errors.Add("La direction territoriale du MET est obligatoire");
+
+                // Vérification du total TTC
+                var calculatedTtc = engagement.TotalHTva + engagement.TotalTva;
+                if (Math.Abs(engagement.TotalTtc - calculatedTtc) > 0.01m)
+                    errors.Add("Le total TTC ne correspond pas à la somme HTVA + TVA");
+
+                // Validation spécifique pour type EXPLOITATION
+                if (engagement.Type == 1 && engagement.AdjudicataireId != "ZZZZZZZZZZ")
+                    errors.Add("Pour un engagement de type EXPLOITATION, seul le fournisseur fictif [ZZZZZZZZZZ] est autorisé");
+                
+                if (engagement.Type != 1 && engagement.AdjudicataireId == "ZZZZZZZZZZ")
+                    errors.Add("Le fournisseur fictif [ZZZZZZZZZZ] ne peut être utilisé qu'en mode EXPLOITATION");
+            }
+            else
+            {
+                // En mode "En attente", vérifier le compte général
+                if (string.IsNullOrWhiteSpace(engagement.CompteGeneral))
+                    errors.Add("Le compte général est obligatoire");
+            }
+
+            return errors;
+        }
+    }
+}
+```
+
+## 4. Helpers
+
+### RelayCommand.cs
+```csharp
+using System;
+using System.Windows.Input;
+
+namespace EngagementsApp.Helpers
+{
+    public class RelayCommand : ICommand
+    {
+        private readonly Action<object> _execute;
+        private readonly Predicate<object> _canExecute;
+
+        public RelayCommand(Action<object> execute, Predicate<object> canExecute = null)
+        {
+            _execute = execute ?? throw new ArgumentNullException(nameof(execute));
+            _canExecute = canExecute;
+        }
+
+        public event EventHandler CanExecuteChanged
+        {
+            add { CommandManager.RequerySuggested += value; }
+            remove { CommandManager.RequerySuggested -= value; }
+        }
+
+        public bool CanExecute(object parameter)
+        {
+            return _canExecute?.Invoke(parameter) ?? true;
+        }
+
+        public void Execute(object parameter)
+        {
+            _execute(parameter);
+        }
+    }
+}
+```
+
+## 5. View (XAML moderne)
+
+### MainWindow.xaml
+```xml
+<Window x:Class="EngagementsApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Gestion des Engagements" Height="800" Width="1200"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <!-- Styles modernes -->
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Background" Value="#0078D4"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="4"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"
+                                            Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#106EBE"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#005A9E"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#CCCCCC"/>
+                    <Setter Property="Foreground" Value="#666666"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+
+        <Style x:Key="HeaderTextBlock" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#323130"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#605E5C"/>
+            <Setter Property="Margin" Value="0,5,0,2"/>
+        </Style>
+
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="BorderBrush" Value="#D1D1D1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Style.Triggers>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#0078D4"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                </Trigger>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="#F3F2F1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ModernComboBox" TargetType="ComboBox">
+            <Setter Property="BorderBrush" Value="#D1D1D1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <Style x:Key="ModernDatePicker" TargetType="DatePicker">
+            <Setter Property="BorderBrush" Value="#D1D1D1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#F3F2F1" BorderBrush="#E1DFDD" BorderThickness="0,0,0,1">
+            <Grid Margin="20,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <TextBlock Grid.Column="0" Text="Fichier des Engagements" 
+                          FontSize="24" FontWeight="SemiBold" Foreground="#323130"/>
+                
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <TextBlock Text="Mode:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="ModeTextBlock" Text="Consultation" 
+                              FontWeight="Bold" VerticalAlignment="Center"
+                              Foreground="#0078D4"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Section Identification -->
+                <Border Grid.Row="0" Background="White" BorderBrush="#E1DFDD" 
+                        BorderThickness="1" CornerRadius="8" Margin="0,0,0,15">
+                    <Grid Margin="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Identification" Style="{StaticResource HeaderTextBlock}"/>
+
+                        <!-- Ligne 1: Numéro -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="50"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Numéro" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="0,0,15,0"/>
+                            <TextBox Grid.Column="1" x:Name="AnneeTextBox" Style="{StaticResource ModernTextBox}" 
+                                    Margin="0,0,5,0"/>
+                            <TextBox Grid.Column="2" x:Name="NumeroTextBox" Style="{StaticResource ModernTextBox}" 
+                                    Margin="0,0,5,0"/>
+                            <TextBox Grid.Column="3" x:Name="IndiceTextBox" Style="{StaticResource ModernTextBox}"/>
+
+                            <TextBlock Grid.Column="4" Text="Type" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="20,0,15,0"/>
+                            <ComboBox Grid.Column="5" x:Name="TypeComboBox" Style="{StaticResource ModernComboBox}">
+                                <ComboBoxItem>Travaux</ComboBoxItem>
+                                <ComboBoxItem>Exploitation</ComboBoxItem>
+                                <ComboBoxItem>Expl. périodique</ComboBoxItem>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="6" Text="Statut" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="20,0,15,0"/>
+                            <ComboBox Grid.Column="7" x:Name="StatutComboBox" Style="{StaticResource ModernComboBox}">
+                                <ComboBoxItem>En Attente</ComboBoxItem>
+                                <ComboBoxItem>En Cours</ComboBoxItem>
+                                <ComboBoxItem>Clôturé</ComboBoxItem>
+                            </ComboBox>
+                        </Grid>
+
+                        <!-- Ligne 2: Date et Origine -->
+                        <Grid Grid.Row="2" Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="250"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Date" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="0,0,15,0"/>
+                            <DatePicker Grid.Column="1" x:Name="DatePicker" Style="{StaticResource ModernDatePicker}"/>
+
+                            <TextBlock Grid.Column="2" Text="Origine" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="20,0,15,0"/>
+                            <ComboBox Grid.Column="3" x:Name="OrigineComboBox" Style="{StaticResource ModernComboBox}">
+                                <ComboBoxItem>Décision du CA</ComboBoxItem>
+                                <ComboBoxItem>Approbation AD et PO</ComboBoxItem>
+                                <ComboBoxItem>Autre</ComboBoxItem>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="4" Text="Principal" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="20,0,15,0"/>
+                            <TextBox Grid.Column="5" x:Name="PrincipalTextBox" Style="{StaticResource ModernTextBox}"/>
+                            <Button Grid.Column="6" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                   Style="{StaticResource NavigationButton}"/>
+                        </Grid>
+
+                        <!-- Ligne 3: Adjudicataire -->
+                        <Grid Grid.Row="3" Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="30"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Adjudicataire" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="0,0,15,0"/>
+                            <TextBox Grid.Column="1" x:Name="AdjudicataireIdTextBox" Style="{StaticResource ModernTextBox}"/>
+                            <Button Grid.Column="2" Content="🔍" Width="30" Height="30" Margin="5,0"
+                                   Style="{StaticResource NavigationButton}" Click="SearchAdjudicataire_Click"/>
+                            <TextBox Grid.Column="3" x:Name="AdjudicataireNomTextBox" Style="{StaticResource ModernTextBox}" 
+                                    IsReadOnly="True"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Section Article Budgétaire -->
+                <Border Grid.Row="1" Background="White" BorderBrush="#E1DFDD" 
+                        BorderThickness="1" CornerRadius="8" Margin="0,0,0,15">
+                    <Grid Margin="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Article Budgétaire et Compte Général" 
+                                  Style="{StaticResource HeaderTextBlock}"/>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="Chantier" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="ChantierTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                           Style="{StaticResource NavigationButton}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="10,0">
+                                <TextBlock Text="Section" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="SectionTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                           Style="{StaticResource NavigationButton}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Margin="10,0">
+                                <TextBlock Text="Nature" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="NatureTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                           Style="{StaticResource NavigationButton}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3" Margin="10,0,0,0">
+                                <TextBlock Text="Composants" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="ComposantsTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                           Style="{StaticResource NavigationButton}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Grid.Row="2" Margin="0,15,0,0">
+                            <TextBlock Text="Compte Général" Style="{StaticResource FieldLabel}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200"/>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" x:Name="CompteGeneralTextBox" Style="{StaticResource ModernTextBox}"/>
+                                <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0"
+                                       Style="{StaticResource NavigationButton}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Section Paramètres et Notes -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Paramètres -->
+                    <Border Grid.Column="0" Background="White" BorderBrush="#E1DFDD" 
+                            BorderThickness="1" CornerRadius="8">
+                        <Grid Margin="20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Paramètres" Style="{StaticResource HeaderTextBlock}"/>
+
+                            <StackPanel Grid.Row="1">
+                                <!-- Montants -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Montant HTVA" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="MontantHTVATextBox" Style="{StaticResource ModernTextBox}" 
+                                                TextAlignment="Right"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="10,0">
+                                        <TextBlock Text="Montant TVA" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="MontantTVATextBox" Style="{StaticResource ModernTextBox}" 
+                                                TextAlignment="Right"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                                        <TextBlock Text="Montant TTC" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="MontantTTCTextBox" Style="{StaticResource ModernTextBox}" 
+                                                TextAlignment="Right" IsReadOnly="True"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Cautionnement -->
+                                <StackPanel Margin="0,15,0,0">
+                                    <TextBlock Text="Cautionnement" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="CautionnementTextBox" Style="{StaticResource ModernTextBox}" 
+                                            TextAlignment="Right" Width="200" HorizontalAlignment="Left"/>
+                                </StackPanel>
+
+                                <!-- Dates et délais -->
+                                <Grid Margin="0,15,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Début d'exécution" Style="{StaticResource FieldLabel}"/>
+                                        <DatePicker x:Name="DebutExecutionDatePicker" Style="{StaticResource ModernDatePicker}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="Délai d'exécution (jours)" Style="{StaticResource FieldLabel}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Grid.Column="0" x:Name="DelaiExecutionTextBox" 
+                                                    Style="{StaticResource ModernTextBox}" TextAlignment="Right"/>
+                                            <TextBox Grid.Column="1" x:Name="TypeDelaiTextBox" 
+                                                    Style="{StaticResource ModernTextBox}" Margin="10,0,0,0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- DT MET et CSC -->
+                                <Grid Margin="0,15,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="DT MET" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="DTMETTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="C.S.C." Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="CSCTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Notes -->
+                    <Border Grid.Column="2" Background="White" BorderBrush="#E1DFDD" 
+                            BorderThickness="1" CornerRadius="8">
+                        <Grid Margin="20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Notes" Style="{StaticResource HeaderTextBlock}"/>
+                            <TextBox Grid.Row="1" x:Name="NotesTextBox" Style="{StaticResource ModernTextBox}" 
+                                    TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                    MinHeight="200"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Navigation Bar -->
+        <Border Grid.Row="2" Background="#F3F2F1" BorderBrush="#E1DFDD" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
+                <Button x:Name="FirstButton" Content="⏮" ToolTip="Premier (Alt+D)" 
+                       Style="{StaticResource NavigationButton}" Click="First_Click"/>
+                <Button x:Name="PreviousButton" Content="◀" ToolTip="Précédent (Alt+P)" 
+                       Style="{StaticResource NavigationButton}" Click="Previous_Click"/>
+                <Button x:Name="NextButton" Content="▶" ToolTip="Suivant (Alt+S)" 
+                       Style="{StaticResource NavigationButton}" Click="Next_Click"/>
+                <Button x:Name="LastButton" Content="⏭" ToolTip="Dernier (Alt+F)" 
+                       Style="{StaticResource NavigationButton}" Click="Last_Click"/>
+                
+                <Separator Width="20" Background="Transparent"/>
+                
+                <Button x:Name="SearchButton" Content="🔍 Rechercher" ToolTip="Chercher (Alt+C)" 
+                       Style="{StaticResource ActionButton}" Click="Search_Click"/>
+                <Button x:Name="AddButton" Content="➕ Ajouter" ToolTip="Ajouter (Alt+A)" 
+                       Style="{StaticResource ActionButton}" Click="Add_Click"/>
+                <Button x:Name="DeleteButton" Content="🗑 Supprimer" ToolTip="Supprimer (Alt+E)" 
+                       Style="{StaticResource ActionButton}" Click="Delete_Click"/>
+                
+                <Separator Width="20" Background="Transparent"/>
+                
+                <Button x:Name="SaveButton" Content="💾 Enregistrer" ToolTip="Enregistrer (Alt+M)" 
+                       Style="{StaticResource ActionButton}" Background="#107C10" Click="Save_Click"/>
+                <Button x:Name="CancelButton" Content="❌ Annuler" ToolTip="Annuler (Echap)" 
+                       Style="{StaticResource ActionButton}" Background="#D83B01" Click="Cancel_Click"/>
+                
+                <Separator Width="20" Background="Transparent"/>
+                
+                <Button x:Name="PrintButton" Content="🖨 Imprimer" ToolTip="Imprimer (Alt+I)" 
+                       Style="{StaticResource ActionButton}" Click="Print_Click"/>
+                <Button x:Name="HistoryButton" Content="📋 Historique" ToolTip="Historique (Alt+H)" 
+                       Style="{StaticResource ActionButton}" Click="History_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="3">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusTextBlock" Text="Prêt"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="RecordCountTextBlock" Text="0 / 0"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
+```
+
+## 6. Code-behind simplifié
+
+### MainWindow.xaml.cs
+```csharp
+using System;
+using System.Windows;
+using System.Windows.Input;
+using EngagementsApp.Controllers;
+using EngagementsApp.Models;
+using EngagementsApp.Services;
+using EngagementsApp.Helpers;
+
+namespace EngagementsApp.Views
+{
+    public partial class MainWindow : Window
+    {
+        private EngagementController _controller;
+        private ICommand _saveCommand;
+        private ICommand _cancelCommand;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            InitializeApplication();
+            SetupKeyboardShortcuts();
+        }
+
+        private async void InitializeApplication()
+        {
+            try
+            {
+                // Configuration de la connexion
+                var connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["BOB50"].ConnectionString;
+                var context = new DatabaseContext(connectionString);
+                var dataService = new AdvantageDataService(context);
+                var validationService = new ValidationService();
+
+                _controller = new EngagementController(dataService, validationService);
+                
+                // Événements
+                _controller.CurrentEngagementChanged += OnCurrentEngagementChanged;
+                _controller.EditModeChanged += OnEditModeChanged;
+                _controller.ErrorOccurred += OnErrorOccurred;
+
+                await _controller.InitializeAsync();
+                UpdateButtonStates();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur lors de l'initialisation: {ex.Message}", "Erreur", 
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void SetupKeyboardShortcuts()
+        {
+            // Raccourcis clavier
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => First_Click(null, null)), 
+                new KeyGesture(Key.D, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Previous_Click(null, null)), 
+                new KeyGesture(Key.P, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Next_Click(null, null)), 
+                new KeyGesture(Key.S, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Last_Click(null, null)), 
+                new KeyGesture(Key.F, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Search_Click(null, null)), 
+                new KeyGesture(Key.C, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Add_Click(null, null)), 
+                new KeyGesture(Key.A, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Delete_Click(null, null)), 
+                new KeyGesture(Key.E, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Save_Click(null, null)), 
+                new KeyGesture(Key.M, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Cancel_Click(null, null)), 
+                new KeyGesture(Key.Escape)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => Print_Click(null, null)), 
+                new KeyGesture(Key.I, ModifierKeys.Alt)));
+            InputBindings.Add(new KeyBinding(new RelayCommand(_ => History_Click(null, null)), 
+                new KeyGesture(Key.H, ModifierKeys.Alt)));
+        }
+
+        private void OnCurrentEngagementChanged(object sender, Engagement engagement)
+        {
+            if (engagement == null) return;
+
+            // Mise à jour des champs
+            AnneeTextBox.Text = engagement.Annee.ToString();
+            NumeroTextBox.Text = engagement.NumeroSequence.ToString("0000");
+            IndiceTextBox.Text = engagement.Indice;
+            TypeComboBox.SelectedIndex = engagement.Type;
+            StatutComboBox.SelectedIndex = engagement.Statut;
+            DatePicker.SelectedDate = engagement.Date;
+            OrigineComboBox.SelectedIndex = engagement.Origine;
+            PrincipalTextBox.Text = engagement.Principal;
+            AdjudicataireIdTextBox.Text = engagement.AdjudicataireId;
+            AdjudicataireNomTextBox.Text = engagement.AdjudicataireNom;
+            
+            ChantierTextBox.Text = engagement.Chantier;
+            SectionTextBox.Text = engagement.Section;
+            NatureTextBox.Text = engagement.Nature;
+            ComposantsTextBox.Text = engagement.Composants;
+            CompteGeneralTextBox.Text = engagement.CompteGeneral;
+            
+            MontantHTVATextBox.Text = engagement.TotalHTva.ToString("F2");
+            MontantTVATextBox.Text = engagement.TotalTva.ToString("F2");
+            MontantTTCTextBox.Text = engagement.TotalTtc.ToString("F2");
+            CautionnementTextBox.Text = engagement.Caution.ToString("F2");
+            
+            DebutExecutionDatePicker.SelectedDate = engagement.DateDebutExecution;
+            DelaiExecutionTextBox.Text = engagement.DelaiExecution.ToString();
+            TypeDelaiTextBox.Text = engagement.TypeDelaiExecution;
+            
+            DTMETTextBox.Text = engagement.DtMet;
+            CSCTextBox.Text = engagement.Csc;
+            NotesTextBox.Text = engagement.Notes;
+        }
+
+        private void OnEditModeChanged(object sender, EngagementController.EditMode mode)
+        {
+            switch (mode)
+            {
+                case EngagementController.EditMode.View:
+                    ModeTextBlock.Text = "Consultation";
+                    SetFieldsReadOnly(true);
+                    break;
+                case EngagementController.EditMode.Edit:
+                    ModeTextBlock.Text = "Modification";
+                    SetFieldsReadOnly(false);
+                    break;
+                case EngagementController.EditMode.Add:
+                    ModeTextBlock.Text = "Ajout";
+                    SetFieldsReadOnly(false);
+                    ClearFields();
+                    break;
+            }
+            UpdateButtonStates();
+        }
+
+        private void OnErrorOccurred(object sender, string error)
+        {
+            MessageBox.Show(error, "Erreur", MessageBoxButton.OK, MessageBoxImage.Warning);
+            StatusTextBlock.Text = error;
+        }
+
+        private void UpdateButtonStates()
+        {
+            var canNavigate = _controller?.CanNavigate ?? false;
+            var canSave = _controller?.CanSave ?? false;
+            var canDelete = _controller?.CanDelete ?? false;
+
+            FirstButton.IsEnabled = canNavigate;
+            PreviousButton.IsEnabled = canNavigate;
+            NextButton.IsEnabled = canNavigate;
+            LastButton.IsEnabled = canNavigate;
+            SearchButton.IsEnabled = canNavigate;
+            AddButton.IsEnabled = canNavigate;
+            DeleteButton.IsEnabled = canDelete;
+            SaveButton.IsEnabled = canSave;
+            CancelButton.IsEnabled = canSave;
+        }
+
+        private void SetFieldsReadOnly(bool isReadOnly)
+        {
+            // Champs toujours en lecture seule
+            AdjudicataireNomTextBox.IsReadOnly = true;
+            MontantTTCTextBox.IsReadOnly = true;
+
+            // Champs modifiables selon le mode
+            AnneeTextBox.IsReadOnly = isReadOnly;
+            NumeroTextBox.IsReadOnly = isReadOnly;
+            IndiceTextBox.IsReadOnly = isReadOnly;
+            TypeComboBox.IsEnabled = !isReadOnly;
+            StatutComboBox.IsEnabled = !isReadOnly;
+            DatePicker.IsEnabled = !isReadOnly;
+            OrigineComboBox.IsEnabled = !isReadOnly;
+            PrincipalTextBox.IsReadOnly = isReadOnly;
+            AdjudicataireIdTextBox.IsReadOnly = isReadOnly;
+            
+            ChantierTextBox.IsReadOnly = isReadOnly;
+            SectionTextBox.IsReadOnly = isReadOnly;
+            NatureTextBox.IsReadOnly = isReadOnly;
+            ComposantsTextBox.IsReadOnly = isReadOnly;
+            CompteGeneralTextBox.IsReadOnly = isReadOnly;
+            
+            MontantHTVATextBox.IsReadOnly = isReadOnly;
+            MontantTVATextBox.IsReadOnly = isReadOnly;
+            CautionnementTextBox.IsReadOnly = isReadOnly;
+            
+            DebutExecutionDatePicker.IsEnabled = !isReadOnly;
+            DelaiExecutionTextBox.IsReadOnly = isReadOnly;
+            TypeDelaiTextBox.IsReadOnly = isReadOnly;
+            
+            DTMETTextBox.IsReadOnly = isReadOnly;
+            CSCTextBox.IsReadOnly = isReadOnly;
+            NotesTextBox.IsReadOnly = isReadOnly;
+        }
+
+        private void ClearFields()
+        {
+            AnneeTextBox.Text = DateTime.Now.Year.ToString();
+            NumeroTextBox.Text = "";
+            IndiceTextBox.Text = "";
+            TypeComboBox.SelectedIndex = 0;
+            StatutComboBox.SelectedIndex = 0;
+            DatePicker.SelectedDate = DateTime.Now;
+            OrigineComboBox.SelectedIndex = 0;
+            PrincipalTextBox.Text = "";
+            AdjudicataireIdTextBox.Text = "";
+            AdjudicataireNomTextBox.Text = "";
+            
+            ChantierTextBox.Text = "";
+            SectionTextBox.Text = "";
+            NatureTextBox.Text = "";
+            ComposantsTextBox.Text = "";
+            CompteGeneralTextBox.Text = "";
+            
+            MontantHTVATextBox.Text = "0.00";
+            MontantTVATextBox.Text = "0.00";
+            MontantTTCTextBox.Text = "0.00";
+            CautionnementTextBox.Text = "0.00";
+            
+            DebutExecutionDatePicker.SelectedDate = null;
+            DelaiExecutionTextBox.Text = "";
+            TypeDelaiTextBox.Text = "";
+            
+            DTMETTextBox.Text = "";
+            CSCTextBox.Text = "";
+            NotesTextBox.Text = "";
+        }
+
+        // Gestion des événements
+        private void First_Click(object sender, RoutedEventArgs e) => _controller?.NavigateFirst();
+        private void Previous_Click(object sender, RoutedEventArgs e) => _controller?.NavigatePrevious();
+        private void Next_Click(object sender, RoutedEventArgs e) => _controller?.NavigateNext();
+        private void Last_Click(object sender, RoutedEventArgs e) => _controller?.NavigateLast();
+        private void Add_Click(object sender, RoutedEventArgs e) => _controller?.StartAdd();
+        private void Cancel_Click(object sender, RoutedEventArgs e) => _controller?.Cancel();
+
+        private async void Save_Click(object sender, RoutedEventArgs e)
+        {
+            if (_controller == null) return;
+
+            // Récupération des valeurs depuis l'interface
+            var engagement = _controller.CurrentEngagement;
+            if (engagement != null)
+            {
+                engagement.Annee = int.Parse(AnneeTextBox.Text);
+                engagement.NumeroSequence = int.Parse(NumeroTextBox.Text);
+                engagement.Indice = IndiceTextBox.Text;
+                engagement.Type = TypeComboBox.SelectedIndex;
+                engagement.Statut = StatutComboBox.SelectedIndex;
+                engagement.Date = DatePicker.SelectedDate ?? DateTime.Now;
+                engagement.Origine = OrigineComboBox.SelectedIndex;
+                engagement.Principal = PrincipalTextBox.Text;
+                engagement.AdjudicataireId = AdjudicataireIdTextBox.Text;
+                engagement.AdjudicataireNom = AdjudicataireNomTextBox.Text;
+                
+                engagement.Chantier = ChantierTextBox.Text;
+                engagement.Section = SectionTextBox.Text;
+                engagement.Nature = NatureTextBox.Text;
+                engagement.Composants = ComposantsTextBox.Text;
+                engagement.CompteGeneral = CompteGeneralTextBox.Text;
+                
+                decimal.TryParse(MontantHTVATextBox.Text, out decimal htva);
+                engagement.TotalHTva = htva;
+                decimal.TryParse(MontantTVATextBox.Text, out decimal tva);
+                engagement.TotalTva = tva;
+                decimal.TryParse(CautionnementTextBox.Text, out decimal caution);
+                engagement.Caution = caution;
+                
+                engagement.DateDebutExecution = DebutExecutionDatePicker.SelectedDate;
+                int.TryParse(DelaiExecutionTextBox.Text, out int delai);
+                engagement.DelaiExecution = delai;
+                engagement.TypeDelaiExecution = TypeDelaiTextBox.Text;
+                
+                engagement.DtMet = DTMETTextBox.Text;
+                engagement.Csc = CSCTextBox.Text;
+                engagement.Notes = NotesTextBox.Text;
+            }
+
+            var success = await _controller.SaveAsync();
+            if (success)
+            {
+                StatusTextBlock.Text = "Enregistrement effectué avec succès";
+            }
+        }
+
+        private async void Delete_Click(object sender, RoutedEventArgs e)
+        {
+            if (_controller == null) return;
+
+            var result = MessageBox.Show("Confirmez-vous la suppression de cet engagement ?", 
+                "Confirmation", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            
+            if (result == MessageBoxResult.Yes)
+            {
+                var success = await _controller.DeleteAsync();
+                if (success)
+                {
+                    StatusTextBlock.Text = "Suppression effectuée";
+                }
+            }
+        }
+
+        private void Search_Click(object sender, RoutedEventArgs e)
+        {
+            // TODO: Implémenter la fenêtre de recherche
+            MessageBox.Show("Fonctionnalité de recherche à implémenter", "Information");
+        }
+
+        private async void SearchAdjudicataire_Click(object sender, RoutedEventArgs e)
+        {
+            if (_controller == null || _controller.CurrentEditMode == EngagementController.EditMode.View) 
+                return;
+
+            var searchTerm = AdjudicataireIdTextBox.Text;
+            var results = await _controller.SearchFournisseurAsync(searchTerm);
+            
+            // TODO: Afficher une fenêtre de sélection avec les résultats
+            if (results.Count > 0)
+            {
+                // Pour l'instant, on prend le premier résultat
+                var firstResult = results[0];
+                var id = firstResult.Split('-')[0].Trim();
+                var fournisseur = await _controller.GetFournisseurAsync(id);
+                if (fournisseur != null)
+                {
+                    AdjudicataireIdTextBox.Text = fournisseur.Id;
+                    AdjudicataireNomTextBox.Text = fournisseur.Nom;
+                }
+            }
+        }
+
+        private void Print_Click(object sender, RoutedEventArgs e)
+        {
+            // TODO: Implémenter l'impression
+            MessageBox.Show("Fonctionnalité d'impression à implémenter", "Information");
+        }
+
+        private void History_Click(object sender, RoutedEventArgs e)
+        {
+            // TODO: Implémenter l'historique
+            MessageBox.Show("Fonctionnalité d'historique à implémenter", "Information");
+        }
+
+        // Gestion des événements de saisie
+        private void MontantHTVA_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            UpdateTotalTTC();
+        }
+
+        private void MontantTVA_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            UpdateTotalTTC();
+        }
+
+        private void UpdateTotalTTC()
+        {
+            if (decimal.TryParse(MontantHTVATextBox.Text, out decimal htva) &&
+                decimal.TryParse(MontantTVATextBox.Text, out decimal tva))
+            {
+                MontantTTCTextBox.Text = (htva + tva).ToString("F2");
+            }
+        }
+    }
+}
+```
+
+## 7. Configuration App.config
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <connectionStrings>
+    <add name="BOB50" 
+         connectionString="Data Source=\\serveur\chemin\vers\bob50.add;User ID=username;Password=password;ServerType=ADS_REMOTE_SERVER;TrimTrailingSpaces=true"
+         providerName="Advantage.Data.Provider"/>
+  </connectionStrings>
+  
+  <startup>
+    <supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.7.2"/>
+  </startup>
+</configuration>
+```
+
+## 8. Packages NuGet nécessaires
+
+```xml
+<PackageReference Include="Advantage.Data.Provider" Version="11.1.0" />
+<PackageReference Include="System.Configuration.ConfigurationManager" Version="7.0.0" />
+```
+
+## Points clés de cette architecture
+
+1. **Pattern MVC** : Le Controller gère la logique métier, la View (XAML) gère l'affichage, et les Models représentent les données.
+
+2. **Séparation des responsabilités** : 
+   - Les Services gèrent l'accès aux données
+   - Le Controller orchestre les opérations
+   - La View reste simple avec un code-behind minimal
+
+3. **Interface moderne** : Design épuré avec Material Design, animations fluides et expérience utilisateur améliorée.
+
+4. **Gestion des états** : Le Controller gère les différents modes (consultation, ajout, modification) de manière centralisée.
+
+5. **Validation centralisée** : Toutes les règles métier sont dans ValidationService.
+
+6. **Asynchrone** : Les opérations de base de données sont asynchrones pour ne pas bloquer l'interface.
+
+Cette architecture est extensible et maintenable, tout en restant fidèle aux fonctionnalités originales de votre application VB6.

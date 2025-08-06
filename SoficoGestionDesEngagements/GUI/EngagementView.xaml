@@ -1,0 +1,505 @@
+﻿<Window x:Class="SoficoGestionDesEngagements.GUI.EngagementView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SoficoGestionDesEngagements.GUI"
+        mc:Ignorable="d"
+        Title="Gestion des Engagements" Height="1100" Width="1200"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- Styles modernes -->
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Background" Value="#0078D4"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="4"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"
+                                            Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#106EBE"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#005A9E"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#CCCCCC"/>
+                    <Setter Property="Foreground" Value="#666666"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+
+        <Style x:Key="HeaderTextBlock" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#323130"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#605E5C"/>
+            <Setter Property="Margin" Value="0,5,0,2"/>
+        </Style>
+
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="BorderBrush" Value="#D1D1D1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Style.Triggers>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#0078D4"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                </Trigger>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="#F3F2F1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ModernComboBox" TargetType="ComboBox">
+            <Setter Property="BorderBrush" Value="#D1D1D1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <Style x:Key="ModernDatePicker" TargetType="DatePicker">
+            <Setter Property="BorderBrush" Value="#D1D1D1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#F3F2F1" BorderBrush="#E1DFDD" BorderThickness="0,0,0,1">
+            <Grid Margin="20,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="Fichier des Engagements" 
+                          FontSize="24" FontWeight="SemiBold" Foreground="#323130"/>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <TextBlock Text="Mode:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="ModeTextBlock" Text="Consultation" 
+                              FontWeight="Bold" VerticalAlignment="Center"
+                              Foreground="#0078D4"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Section Identification -->
+                <Border Grid.Row="0" Background="White" BorderBrush="#E1DFDD" 
+                        BorderThickness="1" CornerRadius="8" Margin="0,0,0,15">
+                    <Grid Margin="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Identification" Style="{StaticResource HeaderTextBlock}"/>
+
+                        <!-- Ligne 1: Numéro -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="50"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" x:Name="captionNuméro" Text="Numéro" Style="{StaticResource FieldLabel}"
+                                      VerticalAlignment="Center" Margin="0,0,15,0"/>
+                            <TextBox Grid.Column="1" x:Name="AnneeTextBox" Style="{StaticResource ModernTextBox}" x:FieldModifier="public"
+                                    Margin="0,0,5,0"/>
+                            <TextBox Grid.Column="2" x:Name="NumeroTextBox" Style="{StaticResource ModernTextBox}" x:FieldModifier="public"
+                                    Margin="0,0,5,0"/>
+                            <TextBox Grid.Column="3" x:Name="IndiceTextBox" Style="{StaticResource ModernTextBox}" x:FieldModifier="public"/>
+
+                            <TextBlock Grid.Column="4" Text="Type" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="20,0,15,0"/>
+                            <ComboBox Grid.Column="5" x:Name="TypeComboBox" Style="{StaticResource ModernComboBox}">
+                                <ComboBoxItem>Travaux</ComboBoxItem>
+                                <ComboBoxItem>Exploitation</ComboBoxItem>
+                                <ComboBoxItem>Expl. périodique</ComboBoxItem>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="6" Text="Statut" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="20,0,15,0"/>
+                            <ComboBox Grid.Column="7" x:Name="StatutComboBox" Style="{StaticResource ModernComboBox}">
+                                <ComboBoxItem>En Attente</ComboBoxItem>
+                                <ComboBoxItem>En Cours</ComboBoxItem>
+                                <ComboBoxItem>Clôturé</ComboBoxItem>
+                            </ComboBox>
+                        </Grid>
+
+                        <!-- Ligne 2: Date et Origine -->
+                        <Grid Grid.Row="2" Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="250"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Date" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="0,0,15,0"/>
+                            <DatePicker Grid.Column="1" x:Name="DatePicker" Style="{StaticResource ModernDatePicker}"/>
+
+                            <TextBlock Grid.Column="2" Text="Origine" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="20,0,15,0"/>
+                            <ComboBox Grid.Column="3" x:Name="OrigineComboBox" Style="{StaticResource ModernComboBox}">
+                                <ComboBoxItem>Décision du CA</ComboBoxItem>
+                                <ComboBoxItem>Approbation AD et PO</ComboBoxItem>
+                                <ComboBoxItem>Autre</ComboBoxItem>
+                            </ComboBox>
+
+                            <TextBlock Grid.Column="4" Text="Principal" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="20,0,15,0"/>
+                            <TextBox Grid.Column="5" x:Name="PrincipalTextBox" Style="{StaticResource ModernTextBox}"/>
+                            <Button Grid.Column="6" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                   Style="{StaticResource NavigationButton}"/>
+                        </Grid>
+
+                        <!-- Ligne 3: Adjudicataire -->
+                        <Grid Grid.Row="3" Margin="0,15,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="30"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Adjudicataire" Style="{StaticResource FieldLabel}" 
+                                      VerticalAlignment="Center" Margin="0,0,15,0"/>
+                            <TextBox Grid.Column="1" x:Name="AdjudicataireIdTextBox" Style="{StaticResource ModernTextBox}"/>
+                            <Button Grid.Column="2" Content="🔍" Width="30" Height="30" Margin="5,0"
+                                   Style="{StaticResource NavigationButton}" Click="SearchAdjudicataire_Click"/>
+                            <TextBox Grid.Column="3" x:Name="AdjudicataireNomTextBox" Style="{StaticResource ModernTextBox}" 
+                                    IsReadOnly="True"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Section Article Budgétaire -->
+                <Border Grid.Row="1" Background="White" BorderBrush="#E1DFDD" 
+                        BorderThickness="1" CornerRadius="8" Margin="0,0,0,15">
+                    <Grid Margin="20">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Article Budgétaire et Compte Général" 
+                                  Style="{StaticResource HeaderTextBlock}"/>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="Chantier" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="ChantierTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                           Style="{StaticResource NavigationButton}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="10,0">
+                                <TextBlock Text="Section" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="SectionTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                           Style="{StaticResource NavigationButton}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Margin="10,0">
+                                <TextBlock Text="Nature" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="NatureTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                           Style="{StaticResource NavigationButton}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="3" Margin="10,0,0,0">
+                                <TextBlock Text="Composants" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="ComposantsTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0,0,0"
+                                           Style="{StaticResource NavigationButton}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Grid.Row="2" Margin="0,15,0,0">
+                            <TextBlock Text="Compte Général" Style="{StaticResource FieldLabel}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200"/>
+                                    <ColumnDefinition Width="30"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" x:Name="CompteGeneralTextBox" Style="{StaticResource ModernTextBox}"/>
+                                <Button Grid.Column="1" Content="🔍" Width="30" Height="30" Margin="5,0"
+                                       Style="{StaticResource NavigationButton}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Section Paramètres et Notes -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Paramètres -->
+                    <Border Grid.Column="0" Background="White" BorderBrush="#E1DFDD" 
+                            BorderThickness="1" CornerRadius="8">
+                        <Grid Margin="20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Paramètres" Style="{StaticResource HeaderTextBlock}"/>
+
+                            <StackPanel Grid.Row="1">
+                                <!-- Montants -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Montant HTVA" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="MontantHTVATextBox" Style="{StaticResource ModernTextBox}" 
+                                                TextAlignment="Right"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="10,0">
+                                        <TextBlock Text="Montant TVA" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="MontantTVATextBox" Style="{StaticResource ModernTextBox}" 
+                                                TextAlignment="Right"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Margin="10,0,0,0">
+                                        <TextBlock Text="Montant TTC" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="MontantTTCTextBox" Style="{StaticResource ModernTextBox}" 
+                                                TextAlignment="Right" IsReadOnly="True"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Cautionnement -->
+                                <StackPanel Margin="0,15,0,0">
+                                    <TextBlock Text="Cautionnement" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="CautionnementTextBox" Style="{StaticResource ModernTextBox}" 
+                                            TextAlignment="Right" Width="200" HorizontalAlignment="Left"/>
+                                </StackPanel>
+
+                                <!-- Dates et délais -->
+                                <Grid Margin="0,15,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="Début d'exécution" Style="{StaticResource FieldLabel}"/>
+                                        <DatePicker x:Name="DebutExecutionDatePicker" Style="{StaticResource ModernDatePicker}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="Délai d'exécution (jours)" Style="{StaticResource FieldLabel}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="100"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Grid.Column="0" x:Name="DelaiExecutionTextBox" 
+                                                    Style="{StaticResource ModernTextBox}" TextAlignment="Right"/>
+                                            <TextBox Grid.Column="1" x:Name="TypeDelaiTextBox" 
+                                                    Style="{StaticResource ModernTextBox}" Margin="10,0,0,0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- DT MET et CSC -->
+                                <Grid Margin="0,15,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="DT MET" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="DTMETTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="C.S.C." Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="CSCTextBox" Style="{StaticResource ModernTextBox}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Notes -->
+                    <Border Grid.Column="2" Background="White" BorderBrush="#E1DFDD" 
+                            BorderThickness="1" CornerRadius="8">
+                        <Grid Margin="20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Notes" Style="{StaticResource HeaderTextBlock}"/>
+                            <TextBox Grid.Row="1" x:Name="NotesTextBox" Style="{StaticResource ModernTextBox}" 
+                                    TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                    MinHeight="200"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Navigation Bar -->
+        <Border Grid.Row="2" Background="#F3F2F1" BorderBrush="#E1DFDD" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
+                <Button x:Name="FirstButton" Content="⏮" ToolTip="Premier (Alt+D)" 
+                       Style="{StaticResource NavigationButton}" Click="First_Click"/>
+                <Button x:Name="PreviousButton" Content="◀" ToolTip="Précédent (Alt+P)" 
+                       Style="{StaticResource NavigationButton}" Click="Previous_Click"/>
+                <Button x:Name="NextButton" Content="▶" ToolTip="Suivant (Alt+S)" 
+                       Style="{StaticResource NavigationButton}" Click="Next_Click"/>
+                <Button x:Name="LastButton" Content="⏭" ToolTip="Dernier (Alt+F)" 
+                       Style="{StaticResource NavigationButton}" Click="Last_Click"/>
+
+                <Separator Width="20" Background="Transparent"/>
+
+                <Button x:Name="SearchButton" Content="🔍 Rechercher" ToolTip="Chercher (Alt+C)" 
+                       Style="{StaticResource ActionButton}" Click="Search_Click"/>
+                <Button x:Name="AddButton" Content="➕ Ajouter" ToolTip="Ajouter (Alt+A)" 
+                       Style="{StaticResource ActionButton}" Click="Add_Click"/>
+                <Button x:Name="DeleteButton" Content="🗑 Supprimer" ToolTip="Supprimer (Alt+E)" 
+                       Style="{StaticResource ActionButton}" Click="Delete_Click"/>
+
+                <Separator Width="20" Background="Transparent"/>
+
+                <Button x:Name="SaveButton" Content="💾 Enregistrer" ToolTip="Enregistrer (Alt+M)" 
+                       Style="{StaticResource ActionButton}" Background="#107C10" Click="Save_Click"/>
+                <Button x:Name="CancelButton" Content="❌ Annuler" ToolTip="Annuler (Echap)" 
+                       Style="{StaticResource ActionButton}" Background="#D83B01" Click="Cancel_Click"/>
+
+                <Separator Width="20" Background="Transparent"/>
+
+                <Button x:Name="PrintButton" Content="🖨 Imprimer" ToolTip="Imprimer (Alt+I)" 
+                       Style="{StaticResource ActionButton}" Click="Print_Click"/>
+                <Button x:Name="HistoryButton" Content="📋 Historique" ToolTip="Historique (Alt+H)" 
+                       Style="{StaticResource ActionButton}" Click="History_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="3">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusTextBlock" Text="Prêt"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="RecordCountTextBlock" Text="0 / 0"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>
