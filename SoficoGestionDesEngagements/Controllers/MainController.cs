@@ -26,8 +26,24 @@ namespace SoficoGestionDesEngagements.Controllers
 
         MainWindow _mainWindow;
 
+        private ConnectController _connectController;
 
-        public MainController(IOptions<AppOptions> appOptions, ILogger<MainController> log, IAdsDao adsDao, IBobService bobService, IBobRepository bobRepository, IServiceProvider serviceProvider, LicenseValidator licenseValidator)
+        private void InitializeHandlers()
+        {
+            this._connectController.ViewChangeRequest += OnViewChangeRequest;
+        }
+
+        private void OnViewChangeRequest(object sender, string viewName)
+        {
+            if (VarGlobales.activeUserAd != null)
+            {
+                _mainWindow.button_Home.IsEnabled = true;
+            }               
+
+            this.DisplayWindow(viewName);
+        }
+
+        public MainController(IOptions<AppOptions> appOptions, ILogger<MainController> log, IAdsDao adsDao, IBobService bobService, IBobRepository bobRepository, IServiceProvider serviceProvider, LicenseValidator licenseValidator, ConnectController connectController)
         {
             this.appOptions = appOptions.Value;
             this._log = log;
@@ -36,6 +52,9 @@ namespace SoficoGestionDesEngagements.Controllers
             this.BobRepository = bobRepository;
             this._serviceProvider = serviceProvider;
             this._licenseValidator = licenseValidator;
+            this._connectController = connectController;
+
+            InitializeHandlers();
         }
 
 
@@ -68,7 +87,7 @@ namespace SoficoGestionDesEngagements.Controllers
 
             if (licenseStatus.StartsWith("Valid"))
             {
-                _mainWindow.contentControl.Content = _serviceProvider.GetService<HomeView>();
+                _mainWindow.contentControl.Content = _serviceProvider.GetService<ConnectView>();
                 _mainWindow.button_Connect.Tag = "Active";
                 _mainWindow.button_Connect.IsEnabled = true;
                 _mainWindow.button_Home.IsEnabled = false;

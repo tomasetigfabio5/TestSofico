@@ -16,6 +16,8 @@ namespace SoficoGestionDesEngagements.AppSettings
         public bool External { get; set; }
         public string BobDirectory { get; set; }
         public string BobCompany { get; set; }
+        public string AdDomain { get; set; }
+        public string AdGroupName { get; set; }
         
         public void ConfigureAppOptions(IConfiguration configuration)
         {

@@ -14,6 +14,8 @@ namespace SoficoGestionDesEngagements.Validators.AppSettings
         {
             RuleFor(o => o.BobDirectory).NotEmpty();
             RuleFor(o => o.BobCompany).NotEmpty();
+            RuleFor(o => o.AdDomain).NotEmpty();
+            RuleFor(o => o.AdGroupName).NotEmpty();
         }
     }
 }
