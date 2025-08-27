@@ -16,57 +16,62 @@
     </UserControl.Resources>
 
     <Grid Background="{StaticResource blue_d4l_main}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
 
-        <materialDesign:Card Grid.Row="0" Margin="0,5,5,0" Style="{StaticResource  MaterialDesignOutlinedCard}">
-            <TextBlock  Name="Title_TextBlock"  HorizontalAlignment="Center" VerticalAlignment="Center"
-                       Text="Bob50 Connection" 
-                       FontSize="24" FontWeight="Bold"/>
-        </materialDesign:Card>
-
-
-        <materialDesign:Card Grid.Row="1" Margin="0,5,5,5" Style="{StaticResource  MaterialDesignOutlinedCard}">
+        <materialDesign:Card Grid.Column="0" Grid.Row="0" Margin="5,5,5,5" Style="{StaticResource MaterialDesignOutlinedCard}" Background="Black">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,10,0,0" >
-                    <TextBlock Text="Utilisateur"
-                           Margin="150,10,0,0"/>
-                    <ComboBox x:Name="UserComboBox" ItemsSource="{Binding listUsers}"
-                          SelectedValue="{Binding SelectedUser}"
-                          DisplayMemberPath="DisplayName"
-                          SelectedValuePath="SamAccountName"
-                          Style="{StaticResource MaterialDesignFilledComboBox}"
-                          Margin="0,10,0,0"
-                          Height="40" Width="300"/>
-                </Grid>
+                <TextBlock Grid.Row="0" x:Name="ScreenTitle" Margin="20" HorizontalAlignment="Left" VerticalAlignment="Top"
+                       Text="Sage BOB" 
+                       FontFamily="Arial Black" Foreground="White"  FontSize="20" FontWeight="Bold"/>
 
-                <Grid Grid.Row="1">
-                    <TextBlock Text="Mot de passe"
-                           Margin="150,20,0,5"/>
-                    <PasswordBox x:Name="PasswordBox"
-                             Height="40" Width="300"
-                             materialDesign:HintAssist.Hint="Mot de passe"
-                             Style="{StaticResource MaterialDesignFloatingHintPasswordBox}"/>
-                </Grid>
-                <Grid Grid.Row="2" HorizontalAlignment="Center">
-                    <Button Content="Se connecter"
-                        x:Name="buttonConnect"
-                        Width="150" Height="40"
-                        Margin="0,20,0,0"
-                        Style="{StaticResource MaterialDesignRaisedButton}"
-                        Command="{Binding AuthenticateCommand}"
-                        IsDefault="True"
-                        CommandParameter="{Binding ElementName=PasswordBox, Path=Password}" Click="buttonConnect_Click"/>
-                </Grid>
+                <Image Grid.Row="1" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="180" Height="273" Source="/Ressources/Images/Sage.png" Margin="0,0,0,-73"  />
+            </Grid>
+        </materialDesign:Card>
+
+        <materialDesign:Card Grid.Column="1" Grid.Row="1" Margin="0,5,5,5" Style="{StaticResource  MaterialDesignOutlinedCard}" >
+            <Grid Margin="0,0,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Utilisateur" FontWeight="Normal" Width="420" MinWidth="420" Background="AliceBlue" FontSize="12" VerticalAlignment="Top" Margin="20" HorizontalAlignment="Left"/>
+
+                <TextBlock Grid.Row="1" Text="Code :" FontSize="12" Margin="80,10,0,0"/>
+                <ComboBox Grid.Row="1" x:Name="UserComboBox" Height="30" Width="150" MinWidth="150" Margin="0,10,50,0" FontSize="12" VerticalContentAlignment="Center" Style="{StaticResource MaterialDesignFloatingHintComboBox}" DisplayMemberPath="Username" />
+
+                <TextBlock Grid.Row="2" Text="Mot de passe :" FontSize="12" Margin="80,10,0,0"/>
+                <PasswordBox Grid.Row="2" x:Name="PasswordBox" Height="25" Margin="0,10,50,0" FontSize="12" Width="150" MinWidth="150"/>
+
+                <TextBlock Grid.Row="3" Text="" Margin="5"/>
+
+                <TextBlock Grid.Row="4" Text="Dossier" FontWeight="Normal" Width="420" MinWidth="420" Background="AliceBlue" FontSize="12" VerticalAlignment="Top" Margin="20" HorizontalAlignment="Left"/>
+                <TextBlock Grid.Row="5" Text="Code :" FontSize="12" Margin="80,10,0,0"/>
+                <ComboBox Grid.Row="5" x:Name="CompanyComboBox" Height="30" Width="150" MinWidth="150" Margin="0,10,50,0" FontSize="12" VerticalContentAlignment="Center" Style="{StaticResource MaterialDesignFloatingHintComboBox}" IsEnabled="False" />
+
+                <Border Grid.Row="6" BorderBrush="Black" BorderThickness="1" Margin="0" Height="30" Width="350" HorizontalAlignment="Center" >
+                    <TextBlock x:Name="CompanyName" Height="25" FontSize="12" MinWidth="350" Margin="5" Style="{StaticResource MaterialDesignDataGridTextColumnStyle}" IsEnabled="False" />
+                </Border>
+
+                <Button Grid.Row="7" Content="Ok" Width="120" MinWidth="120" Height="30" MinHeight="30"  x:Name="buttonConnect" Margin="10" Click="buttonConnect_Click" HorizontalAlignment="Center" IsDefault="True"/>
+
             </Grid>
         </materialDesign:Card>
     </Grid>
+
 </UserControl>

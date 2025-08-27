@@ -24,6 +24,7 @@ namespace SoficoGestionDesEngagements.Controllers
 
     public class ConnectController
     {
+        public event EventHandler<string> ViewChangeRequest;
 
         private readonly ILogger<HomeController> logger;
         private readonly AppOptions appOptions;
@@ -34,8 +35,6 @@ namespace SoficoGestionDesEngagements.Controllers
         public List<UserAd> listUsers { get; set; }
 
         ConnectView? _connectView;
-
-        public event EventHandler<string> ViewChangeRequest;
 
         public ConnectController(IOptions<AppOptions> appOptions, ILogger<HomeController> logger, IAdsDao adsDao, IBobService bobService, IBobRepository bobRepository)
         {
@@ -52,6 +51,13 @@ namespace SoficoGestionDesEngagements.Controllers
             this._connectView = h;
             listUsers = GetGroupUsersWithAccountManagement();
             h.UserComboBox.ItemsSource = listUsers;
+            h.UserComboBox.SelectedIndex = 2;
+
+            h.PasswordBox.Password = "Fargbi.123/*-";
+
+            h.CompanyComboBox.Items.Add(VarGlobales.Bob50Folder.Id);
+            h.CompanyComboBox.SelectedIndex = 0;
+            h.CompanyName.Text = VarGlobales.Bob50Folder.Name;
         }
 
 

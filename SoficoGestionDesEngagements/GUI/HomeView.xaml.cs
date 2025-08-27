@@ -22,17 +22,31 @@ namespace SoficoGestionDesEngagements.GUI
         }
 
 
-        private void OnButton1Click(object sender, RoutedEventArgs e)
+        private void buttonEngagements_Click(object sender, RoutedEventArgs e)
         {
-            
+            _homeController.RunTestSearch();
         }
 
-        private void OnButton2Click(object sender, RoutedEventArgs e)
+
+        private void buttonFacturesEngagements_Click(object sender, RoutedEventArgs e)
         {
-            _homeController.RunGetTonnage();
+
         }
 
-        private void button1_ColorChanged(object sender, RoutedPropertyChangedEventArgs<System.Windows.Media.Color> e)
+
+        private void buttonDispatchingResponsable_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+
+        private void buttonValidationGestionnaire_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+
+        private void buttonValidationComptable_Click(object sender, RoutedEventArgs e)
         {
 
         }

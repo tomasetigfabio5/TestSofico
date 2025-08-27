@@ -14,20 +14,20 @@ namespace SoficoGestionDesEngagements.GUI
     /// </summary>
     public partial class ConnectView : UserControl
     {
-        private ConnectController _connectController;
+        private ConnectController connectController;
 
-        public ConnectView(ConnectController connectController)
+        public ConnectView(ConnectController _connectController)
         {
             InitializeComponent();
-            _connectController = connectController;
-            _connectController.GetView(this);
+            connectController = _connectController;
+            connectController.GetView(this);
             DataContext = this;
         }
 
 
         private void buttonConnect_Click(object sender, RoutedEventArgs e)
         {
-            _connectController.ConnectClick();
+            connectController.ConnectClick();
         }
     }
 

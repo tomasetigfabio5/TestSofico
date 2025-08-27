@@ -12,6 +12,7 @@ using D4L.Bob.Repositories;
 using D4L.Bob.Services;
 using Microsoft.Extensions.Options;
 using SoficoGestionDesEngagements.AppSettings;
+using D4L.Bob.Entities.Folder;
 
 namespace SoficoGestionDesEngagements.Controllers
 {
@@ -25,32 +26,37 @@ namespace SoficoGestionDesEngagements.Controllers
         private readonly IBobService BobService;
         private readonly IBobRepository BobRepository;
 
-        private GetTonnageController getTonnageController;
+        private TestSearchController testSearchController;
+        private SearchWindowController SearchWindowController;
+
         HomeView? _homeView;
 
         public Delivery getTonnageDelivery { get; set; }
-        public HomeController(IOptions<AppOptions> appOptions, ILogger<HomeController> logger, IAdsDao adsDao, IBobService bobService, IBobRepository bobRepository, GetTonnageController getTonnageController)
+
+        public HomeController(IOptions<AppOptions> appOptions, ILogger<HomeController> logger, IAdsDao adsDao, IBobService bobService, IBobRepository bobRepository, TestSearchController testSearchController, SearchWindowController searchWindowController)
         {
             this.appOptions = appOptions.Value;
             this.logger = logger;
             this.AdsDao = adsDao;
             this.BobService = bobService;
             this.BobRepository = bobRepository;
-            this.getTonnageController = getTonnageController;
+            this.testSearchController = testSearchController;
+            SearchWindowController = searchWindowController;
         }
+
 
         public void GetView(HomeView h)
         {
             this._homeView = h;
-            _homeView.Title_TextBlock.Text = "The title was edited from the controller";
+            VarGlobales.listCustomers = this.BobRepository.GetEntities<Compan>(VarGlobales.Bob50Folder.Path, "AC_COMPAN", ["CID", "CNAME1", "CADDRESS1", "CZIPCODE", "CLOCALITY", "CTELNO", "CBANKNO"], "CCUSTYPE = 'C'", "CID").ToList();
+            VarGlobales.listSuppliers = this.BobRepository.GetEntities<Compan>(VarGlobales.Bob50Folder.Path, "AC_COMPAN", ["CID", "CNAME1", "CADDRESS1", "CZIPCODE", "CLOCALITY", "CTELNO", "CBANKNO"], "CSUPTYPE = 'S'", "CID").ToList();
         }
 
-        public void RunGetTonnage()
-        {
-            getTonnageDelivery = new Delivery();
-            
-            GetTonnageView getTonnageView = new GetTonnageView(getTonnageController, this);
-            getTonnageView.ShowDialog();
+
+        public void RunTestSearch()
+        {           
+            TestSearchView testSearchView  = new TestSearchView(testSearchController, SearchWindowController);
+            testSearchView.ShowDialog();
         }
     }
 }

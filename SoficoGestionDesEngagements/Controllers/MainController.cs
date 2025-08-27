@@ -23,6 +23,7 @@ namespace SoficoGestionDesEngagements.Controllers
         private readonly IBobRepository BobRepository;
         private readonly IServiceProvider _serviceProvider;
         private LicenseValidator _licenseValidator;
+        private ConnectController connectController;
 
         MainWindow _mainWindow;
 
@@ -100,7 +101,8 @@ namespace SoficoGestionDesEngagements.Controllers
                 _mainWindow.button_Home.IsEnabled = false;
             }
 
-        }  
+        }
+
 
 
         public void DisplayWindow(string windowName)

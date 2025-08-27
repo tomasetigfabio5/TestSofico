@@ -75,6 +75,8 @@ namespace SoficoGestionDesEngagements
                         services.AddScoped<CryptController>();
                         services.AddSingleton<LicenseValidator>();
                         services.AddSingleton<Controllers.GetTonnageController>();
+                        services.AddSingleton<Controllers.SearchWindowController>();
+                        services.AddSingleton<Controllers.TestSearchController>();
                         services.AddScoped<IBobService, BobService>();
                         services.AddScoped<IBobRepository, BobRepository>();
                         services.AddScoped<IAdsDao, AdsDao>();
@@ -89,6 +91,8 @@ namespace SoficoGestionDesEngagements
                         services.AddScoped<CryptUtilityView>();
                         services.AddScoped<BugView>();
                         services.AddScoped<GetTonnageView>();
+                        services.AddScoped<SearchWindowView>();
+                        services.AddScoped<TestSearchView>();
                         services.AddScoped<ILicenseService, LicenseService>();
                         services.AddScoped<IAesService, AesService>();
 

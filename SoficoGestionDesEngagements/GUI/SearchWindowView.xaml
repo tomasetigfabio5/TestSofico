@@ -1,0 +1,69 @@
+<Window x:Class="SoficoGestionDesEngagements.GUI.SearchWindowView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SoficoGestionDesEngagements.GUI"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="Recherche" 
+        FontFamily="Microsoft NeoGothic"
+        FontSize="10"
+        WindowStartupLocation="Manual"
+        PreviewKeyDown="Window_PreviewKeyDown" 
+        Height="300" Width="580">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/Ressources/Themes/SharedRessources.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="CustomOutlinedTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+                <Setter Property="materialDesign:HintAssist.Hint" Value="" />
+                <Setter Property="BorderBrush" Value="Black" />
+                <Setter Property="Foreground" Value="Black" />
+                <Setter Property="FontFamily" Value="Microsoft NeoGothic" />
+                <Setter Property="FontSize" Value="12"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource blue_d4l_main}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <materialDesign:Card Grid.Row="0" Margin="5,5,5,5" Style="{StaticResource  MaterialDesignOutlinedCard}">
+            <Grid Grid.Row="0">
+                <Label HorizontalAlignment="Left" VerticalAlignment="Center" Content="Cl&#233;" Margin="5"/>
+                <Border Grid.Row="6" BorderBrush="Black" BorderThickness="1" Margin="38,0" Height="27" Width="Auto" HorizontalAlignment="Left" >
+                    <TextBox x:Name="SearchBox" Margin="2,0,0,0" MinWidth="250" Width="350" Height="20" 
+                         HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" 
+                         KeyDown="SearchBox_KeyDown" Padding="5"
+                         TextChanged="SearchBox_TextChanged" Style="{StaticResource MaterialDesignFilledTextBox}" />
+                </Border>
+            </Grid>
+        </materialDesign:Card>
+
+        <materialDesign:Card Grid.Row="1" Margin="5,5,5,5" Style="{StaticResource  MaterialDesignOutlinedCard}">
+            <Grid Grid.Row="0">
+                <DataGrid x:Name="DataGrid"                                           
+                      AutoGenerateColumns="False"
+                      CanUserSortColumns="True"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      FontFamily="Microsoft NeoGothic"
+                      FontSize="10"
+                      Margin="5"
+                      BorderBrush="Black"
+                      BorderThickness="1"
+                      PreviewMouseDoubleClick="DataGrid_PreviewMouseDoubleClick" 
+                      SelectionChanged="DataGrid_SelectionChanged"                      
+                      ItemsSource="{Binding}">
+                </DataGrid>
+            </Grid>
+        </materialDesign:Card>
+    </Grid>
+</Window>
+
