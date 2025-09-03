@@ -9,7 +9,7 @@
         ResizeMode="CanResizeWithGrip" 
         Background="white" 
         Title="Sofico - Gestion des engagements"
-        MinHeight="595" MinWidth="595"  Icon="pack://application:,,,/Ressources/Images/Icone Dev4Log Small.png">
+        MinHeight="640" MinWidth="595"  Icon="pack://application:,,,/Ressources/Images/Icone Dev4Log Small.png">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

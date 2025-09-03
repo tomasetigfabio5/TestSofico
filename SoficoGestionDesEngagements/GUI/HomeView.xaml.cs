@@ -11,7 +11,6 @@ namespace SoficoGestionDesEngagements.GUI
     public partial class HomeView : UserControl
     {
         private HomeController _homeController;
-        private GetTonnageController? _getTonnageController;
 
         public HomeView(HomeController homeController)
         {
@@ -24,7 +23,7 @@ namespace SoficoGestionDesEngagements.GUI
 
         private void buttonEngagements_Click(object sender, RoutedEventArgs e)
         {
-            _homeController.RunTestSearch();
+            
         }
 
 
@@ -49,6 +48,11 @@ namespace SoficoGestionDesEngagements.GUI
         private void buttonValidationComptable_Click(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private void buttonTest_Click(object sender, RoutedEventArgs e)
+        {
+            _homeController.RunTestSearch();
         }
     }
 }

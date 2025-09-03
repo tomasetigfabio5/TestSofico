@@ -40,7 +40,7 @@
                 <Border Grid.Row="6" BorderBrush="Black" BorderThickness="1" Margin="38,0" Height="27" Width="Auto" HorizontalAlignment="Left" >
                     <TextBox x:Name="SearchBox" Margin="2,0,0,0" MinWidth="250" Width="350" Height="20" 
                          HorizontalAlignment="Left" VerticalAlignment="Center" HorizontalContentAlignment="Left" VerticalContentAlignment="Center" 
-                         KeyDown="SearchBox_KeyDown" Padding="5"
+                         KeyDown="SearchBox_KeyDown" Padding="5" CharacterCasing="Upper"
                          TextChanged="SearchBox_TextChanged" Style="{StaticResource MaterialDesignFilledTextBox}" />
                 </Border>
             </Grid>
