@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace SoficoGestionDesEngagements.GUI
 {
@@ -60,7 +61,7 @@ namespace SoficoGestionDesEngagements.GUI
         }
 
 
-        private void DataGrid_PreviewMouseDoubleClick(object sender, MouseButtonEventArgs e)
+        private void Row_DoubleClick(object sender, MouseButtonEventArgs e)
         {
             this.searchWindowController.DataGridSelectItem();
             e.Handled = true;
@@ -72,7 +73,7 @@ namespace SoficoGestionDesEngagements.GUI
         {
             string originalSourceObjectName = ((System.Windows.FrameworkElement)e.OriginalSource).Name.ToString();
             
-            this.searchWindowController.DataGrid_SelectionChanged(((System.Windows.FrameworkElement)e.OriginalSource).Name.ToString() == "DataGrid" ? true : false);
+            this.searchWindowController.DataGrid_SelectionChanged(originalSourceObjectName == "DataGrid" ? true : false);
         }
 
 

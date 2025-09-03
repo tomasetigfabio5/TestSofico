@@ -58,9 +58,13 @@
                       Margin="5"
                       BorderBrush="Black"
                       BorderThickness="1"
-                      PreviewMouseDoubleClick="DataGrid_PreviewMouseDoubleClick" 
                       SelectionChanged="DataGrid_SelectionChanged"                      
                       ItemsSource="{Binding}">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridRow">
+                            <EventSetter Event="MouseDoubleClick" Handler="Row_DoubleClick"/>
+                        </Style>
+                    </DataGrid.Resources>
                 </DataGrid>
             </Grid>
         </materialDesign:Card>

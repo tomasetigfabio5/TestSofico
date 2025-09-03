@@ -172,9 +172,16 @@ namespace SoficoGestionDesEngagements.Controllers
 
         public void DataGrid_SelectionChanged(bool fromDataGrid = false)
         {
-            this.view.SearchBox.Text = ((Compan)this.view.DataGrid.SelectedItem).Cid;
-            if (fromDataGrid)
-                this.view.DataGrid.Focus();
+            try
+            {
+                this.view.SearchBox.Text = ((Compan)this.view.DataGrid.SelectedItem).Cid;
+                if (fromDataGrid)
+                    this.view.DataGrid.Focus();
+            }
+            catch (Exception)
+            {
+                this.view.SearchBox.Text = "";
+            }
         }
 
 

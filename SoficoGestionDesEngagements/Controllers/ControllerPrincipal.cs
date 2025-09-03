@@ -7,15 +7,18 @@ namespace SoficoGestionDesEngagements.Controllers
     internal class ControllerPrincipal
     {
 
-        private readonly MainController _mainController;
+        private readonly IHomeController _homeController;
 
-        public ControllerPrincipal(MainController mainController)
+        public ControllerPrincipal(IHomeController homeController)
         {
 
-            _mainController = mainController;
+            _homeController = homeController;
         }
 
-
+        public async Task Run()
+        {
+            _homeController.Run();
+        }
     }
 }
 

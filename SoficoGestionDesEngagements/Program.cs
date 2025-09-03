@@ -1,22 +1,23 @@
-﻿using D4L.Encryption.Aes.Services.Aes;
+﻿using D4L.ADS.Dao;
+using D4L.Bob.Repositories;
+using D4L.Bob.Services;
+using D4L.Encryption.Aes.Services.Aes;
 using D4L.Extensions;
 using D4L.License.Services.License;
-using SoficoGestionDesEngagements.AppSettings;
-using SoficoGestionDesEngagements.Controllers;
-using SoficoGestionDesEngagements.GUI;
-using SoficoGestionDesEngagements.Models;
-using SoficoGestionDesEngagements.Validators.AppSettings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
+using SoficoGestionDesEngagements.AppSettings;
+using SoficoGestionDesEngagements.Controllers;
+using SoficoGestionDesEngagements.GUI;
+using SoficoGestionDesEngagements.Models;
+using SoficoGestionDesEngagements.Validators.AppSettings;
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Windows;
-using D4L.ADS.Dao;
-using D4L.Bob.Repositories;
-using D4L.Bob.Services;
 
 namespace SoficoGestionDesEngagements
 {
@@ -100,7 +101,11 @@ namespace SoficoGestionDesEngagements
                     })
                     .Build();
 
-                RunApp(host);
+                // RUN ONLY ONE PROCESS
+                Process current = Process.GetCurrentProcess();
+                Process[] processes = Process.GetProcessesByName(current.ProcessName);
+                if (processes.Count(p => p.ProcessName == current.ProcessName) <= 1)
+                    RunApp(host);
             }
             catch (Exception ex)
             {
@@ -115,9 +120,11 @@ namespace SoficoGestionDesEngagements
         private static void RunApp(IHost host)
         {
             var app = new Application();
+
             using var scope = host.Services.CreateScope();
-            var mainWindow = scope.ServiceProvider.GetRequiredService<MainWindow>();
-            app.Run(mainWindow);
+            var mainWindows = scope.ServiceProvider.GetRequiredService<MainWindow>();
+
+            app.Run(mainWindows);
         }
     }
 }
